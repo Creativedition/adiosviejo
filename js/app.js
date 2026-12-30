@@ -1,21 +1,24 @@
 // Pantallas: decorar → pegarle → video para compartir.
 import { lienzo, limitar, mezclar, azar, claro, oscuro, luz } from "./base.js";
 import { VIEJO, NUEVO, ABIERTA, ABRE } from "./anio.js";
-import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=6";
-import { hacerPiezas, muestraFigura } from "./figuras.js?v=6";
-import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=6";
-import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=6";
-import { Sonido, CANCIONES } from "./sonido.js?v=6";
-import { hacerVideo, fotoChica } from "./video.js?v=6";
+import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=7";
+import { hacerPiezas, muestraFigura } from "./figuras.js?v=7";
+import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=7";
+import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=7";
+import { Sonido, CANCIONES } from "./sonido.js?v=7";
+import { hacerVideo, fotoChica } from "./video.js?v=7";
 import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js";
 
 const $ = (s) => document.querySelector(s), nuevo = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
 const tela = $("#lienzo"), pincel = tela.getContext("2d", { alpha: false }), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const PAGINA = location.origin + location.pathname.replace(/index\.html$/, ""), CORTA = PAGINA.replace(/^https?:\/\//, "").replace(/\/$/, "");
 const alAzar = (a, b) => { const v = new Uint32Array(1); crypto.getRandomValues(v); return a + (v[0] % (b - a + 1)); };
-const partido = (d) => ({ total: alAzar(5, 8), golpes: [], capturas: [], fotos: [], d: revisarDiseno(d), semilla: alAzar(1, 1e9), cancion, esperando: false, listo: false });
+const partido = (d) => ({ total: alAzar(5, 8), golpes: [], capturas: [], fotos: [], d: revisarDiseno(d), semilla: alAzar(1, 1e9), cancion, nombre, esperando: false, listo: false });
 
 let diseno = revisarDiseno(leer("diseno")), modo = "editar", parte = ["todo"], cancion = CANCIONES.some((c) => c.id === leer("cancion")) ? leer("cancion") : "navidad", escena, juego = null, video = null, vuelta = 0, album = [];
+// El nombre es opcional y solo se guarda en este celular.
+const limpio = (t) => [...String(t ?? "").replace(/[\p{C}\s]+/gu, " ").trim()].slice(0, 30).join("").trim();
+let nombre = limpio(leer("nombre"));
 const sonido = new Sonido(leer("sonido") !== false);
 const nitidez = Math.min(1.5, Math.max(1, (window.devicePixelRatio || 1) * 0.6));
 
@@ -169,7 +172,7 @@ async function terminar(este) {
   mostrarFinal(este.capturas.filter(Boolean)); $("#armando").hidden = false; $(".barra i").style.transform = "scaleX(0)";
   try {
     await Promise.all([document.fonts.load("60px Chicle"), document.fonts.load("700 40px Rubik")]).catch(() => {});
-    const v = await hacerVideo({ diseno: este.d, semilla: este.semilla, golpes: este.golpes, fotos: este.fotos, cancion: este.cancion, extra: escena.p.sonido, piezas: escena.p, fondo: escena.fondo, direccion: CORTA }, (p) => { if (yo === vuelta) $(".barra i").style.transform = `scaleX(${limitar(p, 0, 1)})`; }, () => yo !== vuelta);
+    const v = await hacerVideo({ diseno: este.d, semilla: este.semilla, golpes: este.golpes, fotos: este.fotos, cancion: este.cancion, extra: escena.p.sonido, nombre: este.nombre, piezas: escena.p, fondo: escena.fondo, direccion: CORTA }, (p) => { if (yo === vuelta) $(".barra i").style.transform = `scaleX(${limitar(p, 0, 1)})`; }, () => yo !== vuelta);
     if (yo !== vuelta) return; v.nuevo = NUEVO; guardarArchivo("video", v); ponerVideo(v);
   } catch (e) {
     if (yo !== vuelta) return; console.warn("video", e); $("#armando").hidden = true; avisar("Este navegador no pudo armar el video. Tus fotos sí quedaron: tócalas para compartirlas. Para el video, abre la página en Chrome o Safari.");
@@ -211,6 +214,10 @@ function aEditar() { vuelta++; juego = null; sonido.callar(); $("#video").pause(
 async function revisarUltimo() { const v = await leerArchivo("video"); document.querySelectorAll("[data-ultimo]").forEach((b) => { b.hidden = !v?.blob; }); }
 
 // ——— Arranque ———
+function pintarNombre() { $("#arriba h1").textContent = document.title = nombre ? `Adiós año viejo de ${nombre}` : "Adiós año viejo"; }
+$("#nombre").value = nombre; pintarNombre();
+$("#nombre").oninput = (e) => { nombre = limpio(e.target.value); guardar("nombre", nombre); pintarNombre(); };
+$("#nombre").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); }; $("#nombre").onblur = (e) => { e.target.value = nombre; };
 $("#romper").onclick = empezar; $("#otra").onclick = empezar; $("#editar").onclick = $("#cerrar-final").onclick = $("#volver").onclick = aEditar; $("#sorpresa").onclick = sorpresa;
 $("#compartir").onclick = () => video && compartirArchivo(video.blob, `feliz-${anioVideo}.` + video.ext); $("#bajar").onclick = () => { if (video) { descargar(video.blob, `feliz-${anioVideo}.` + video.ext); recado("Descargando tu video…"); } }; $("#enlace").onclick = mandarPagina;
 $("#foto-compartir").onclick = () => compartirArchivo(...fotoActual); $("#foto-bajar").onclick = () => descargar(...fotoActual); $("#foto-cerrar").onclick = () => $("#foto").close();

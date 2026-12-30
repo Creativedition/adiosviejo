@@ -1,7 +1,7 @@
 // Arma el video: repite el juego golpe por golpe, enseña las capturas y cierra con el año nuevo y la dirección.
 import { limitar, suave, rebote, lienzo } from "./base.js";
-import { Escena, REVIENTA, letrero, ANCHO_ESC as W, ALTO_ESC as H } from "./escena.js?v=6";
-import { pedirPista, HZ } from "./sonido.js?v=6";
+import { Escena, REVIENTA, letrero, ANCHO_ESC as W, ALTO_ESC as H } from "./escena.js?v=7";
+import { pedirPista, HZ } from "./sonido.js?v=7";
 
 const CREDITO = "Creado por Creativedition y Navi";
 const CPS = 30, ENTRADA = 2, CADA = 1;
@@ -13,8 +13,8 @@ export function tiempos(n) {
 
 // Todo lo que se ve en cada cuadro. fotos: lienzos chicos con cada captura.
 export class Guion {
-  constructor({ diseno, semilla, golpes, fotos, piezas, fondo, direccion }) {
-    this.e = new Escena(diseno, { semilla, piezas, fondo }); this.g = golpes; this.fotos = fotos; this.dir = direccion; this.T = tiempos(golpes.length); this.t = 0; this.sig = 0; this.palo = 0;
+  constructor({ diseno, semilla, golpes, fotos, piezas, fondo, direccion, nombre }) {
+    this.nombre = nombre; this.e = new Escena(diseno, { semilla, piezas, fondo }); this.g = golpes; this.fotos = fotos; this.dir = direccion; this.T = tiempos(golpes.length); this.t = 0; this.sig = 0; this.palo = 0;
   }
   avanzar(dt) {
     let falta = dt;
@@ -29,7 +29,7 @@ export class Guion {
   pintar(c) {
     const { golpes, fin } = this.T, t = this.t, n = this.g.length;
     c.save(); const u = t - fin - REVIENTA, z = u > 0 && u < 1.6 ? 1 + 0.09 * Math.sin(limitar(u / 1.6, 0, 1) * Math.PI) : 1; c.translate(W / 2, 600); c.scale(z, z); c.translate(-W / 2, -600); this.e.dibujar(c); c.restore();
-    if (t < 1.75) { const e = t < 1.4 ? rebote((t - 0.12) / 0.4) : 1 - suave((t - 1.4) / 0.32); letrero(c, "¡Adiós año viejo!", W / 2, 1030, 116, e); }
+    if (t < 1.75) { const e = t < 1.4 ? rebote((t - 0.12) / 0.4) : 1 - suave((t - 1.4) / 0.32); if (this.nombre) { letrero(c, "¡Adiós año viejo", W / 2, 985, 112, e); letrero(c, `de ${this.nombre}!`, W / 2, 1106, 104, e, "#ffc21a"); } else letrero(c, "¡Adiós año viejo!", W / 2, 1030, 116, e); }
     // capturas: destello de cámara, foto al frente y luego a la pila
     for (let i = 0; i < n - 1; i++) {
       const s = t - golpes[i] - 0.4; if (s < 0) continue;

@@ -1,8 +1,8 @@
 // La fiesta: patio, piñata colgada, palazos, dulces y cohetes. Todo en un escenario de 720 × 1280.
 // Con el mismo diseño, la misma semilla y los mismos golpes sale siempre igual; por eso el video repite el juego.
 import { TAU, azar, lienzo, mezclar, limitar, suave, rebote, claro, oscuro, alfa, variar } from "./base.js";
-import { coloresDe, poner } from "./pinata.js?v=6";
-import { hacerPiezas } from "./figuras.js?v=6";
+import { coloresDe, poner } from "./pinata.js?v=7";
+import { hacerPiezas } from "./figuras.js?v=7";
 
 export const ANCHO_ESC = 720, ALTO_ESC = 1280;
 const CUERDA_X = 360, CUERDA_Y = -170, LARGO = 720, PISO = 1090;
@@ -372,6 +372,6 @@ export class Escena {
 
 // Letras grandes con orilla, para el escenario y el video.
 export function letrero(c, texto, x, y, tam, e = 1, color = "#fff3d6") {
-  if (e <= 0.02) return; c.save(); c.translate(x, y); c.scale(e, e); c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round"; do c.font = `${tam}px Chicle`; while (c.measureText(texto).width > 640 && --tam > 20);
+  if (e <= 0.02) return; c.save(); c.translate(x, y); c.scale(e, e); c.textAlign = "center"; c.textBaseline = "alphabetic"; c.lineJoin = "round"; do c.font = `${tam}px Chicle, Rubik, sans-serif`; while (c.measureText(texto).width > 640 && --tam > 20);
   c.strokeStyle = "#3a1026"; c.lineWidth = tam * 0.2; c.strokeText(texto, 0, tam * 0.05); c.lineWidth = tam * 0.13; c.strokeStyle = "#e6157f"; c.strokeText(texto, 0, 0); c.fillStyle = color; c.fillText(texto, 0, 0); c.restore();
 }
