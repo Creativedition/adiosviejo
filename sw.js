@@ -2,7 +2,7 @@
 // Siempre pide lo más nuevo a internet; la copia guardada solo se usa sin conexión.
 // Las otras apps de este sitio comparten el mismo almacén: aquí solo se tocan las copias que empiezan con PREFIJO.
 const PREFIJO = "adios-ano-viejo-";
-const CACHE = PREFIJO + "15"; // súbelo junto con los ?v= de index.html
+const CACHE = PREFIJO + "16"; // súbelo junto con los ?v= de index.html
 const BASICOS = ["./", "./manifest.webmanifest", "./icono-192.png", "./icono-512.png"];
 
 self.addEventListener("install", (e) => {

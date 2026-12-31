@@ -254,6 +254,46 @@ export const CANCIONES = [
     acordes: ACS("G Bm C Cm G Am D7 D7"),
     mel: "71/1.5 74/.5 79/1 78/1 78/1.5 74/.5 71/2 72/1 76/1 79/1.5 76/.5 75/1.5 72/.5 67/2 74/1 71/1 67/1 71/1 72/1.5 71/.5 69/2 66/1 69/1 72/1 74/1 71/.5 72/.5 69/3",
     fin: { q: 0.6, alza: 0, acordes: ACS("C D7"), mel: "72/1 76/1 79/1 76/1 74/1 66/1 67/2" } },
+  { id: "deseos", grupo: "Año nuevo", nombre: "Cumbia de los doce deseos", dato: "Original, con acordeón", ritmo: "cumbia", voz: "acordeon", q: 0.52, n: 4, alza: 0, tono: AC("Gm"),
+    acordes: ACS("Gm Eb F Bb Gm Cm D7 Gm"),
+    mel: "79/1 75/.5 r/.5 74/.5 75/.5 70/1 r/.5 70/.5 72/1 75/.5 74/.5 70/1 77/1 72/.5 r/.5 72/.5 74/.5 69/1 r/.5 69/.5 70/.5 72/.5 74/2 82/1 79/.5 r/.5 79/.5 81/.5 82/1 84/.5 82/.5 79/1 75/.5 72/.5 75/1 81/.5 78/.5 74/.5 72/.5 74/.5 r/.5 69/.5 72/.5 70/.5 69/.5 67/2 r/1",
+    fin: { q: 0.48, alza: 0, acordes: ACS("Cm D7"), mel: "75/.5 79/.5 84/.5 82/.5 79/.5 75/.5 72/1 74/.5 78/.5 81/.5 84/.5 81/.5 78/.5 74/1 79/2" } },
+  { id: "lentejas", grupo: "Año nuevo", nombre: "Lentejas de la suerte", dato: "Original, cumbia con flauta", ritmo: "cumbia", voz: "flauta", q: 0.5, n: 4, alza: 0, tono: AC("C"),
+    acordes: ACS("C C F C Dm G7 F-G7 C"),
+    mel: "72/.5 76/.5 79/1 r/.5 76/.5 74/.5 76/.5 72/1 r/.5 67/.5 72/.5 74/.5 76/1 81/.5 r/.5 81/.5 79/.5 77/1 r/.5 72/.5 76/.5 74/.5 72/1 67/2 77/.5 74/.5 r/.5 69/.5 74/.5 77/.5 81/1 83/1 79/.5 r/.5 77/.5 74/.5 71/1 72/.5 77/.5 r/.5 77/.5 79/.5 r/.5 74/.5 71/.5 72/.5 r/.5 76/.5 r/.5 72/1 r/1",
+    fin: { q: 0.48, alza: 0, acordes: ACS("F G7"), mel: "81/.5 77/.5 72/.5 77/.5 81/1 84/1 83/.5 79/.5 74/.5 79/.5 83/.5 r/.5 79/.5 r/.5 84/2" } },
+  { id: "minuto", grupo: "Año nuevo", nombre: "Salsa del primer minuto", dato: "Original, con trombones", ritmo: "salsa", voz: "trombon", q: 0.3, n: 4, alza: 0, tono: AC("Dm"),
+    acordes: ACS("Dm Dm Gm A7 Bb C A7 Dm"),
+    mel: "74/1 r/.5 77/.5 r/.5 74/.5 r/.5 69/.5 74/.5 r/.5 76/.5 77/.5 r/.5 76/.5 74/1 79/1.5 77/.5 r/.5 74/.5 70/.5 74/.5 76/1.5 73/.5 69/1 r/1 82/1 r/.5 81/.5 r/.5 77/.5 74/1 79/1 r/.5 77/.5 r/.5 76/.5 72/1 76/.5 79/.5 r/.5 82/.5 81/.5 r/.5 76/.5 73/.5 77/.5 r/.5 76/.5 r/.5 74/1 r/1",
+    fin: { q: 0.36, alza: 0, acordes: ACS("Gm A7"), mel: "79/.5 r/.5 82/.5 79/.5 r/.5 74/.5 79/1 81/.5 r/.5 79/.5 76/.5 r/.5 73/.5 76/1 74/2" } },
+  { id: "calzon", grupo: "Año nuevo", nombre: "Guaracha del calzón rojo", dato: "Original, con trompetas", ritmo: "sonora", voz: "trompetas", q: 0.34, n: 4, alza: 0, tono: AC("G"),
+    acordes: ACS("G C D7 G Em Am D7 G"),
+    mel: "74/.5 79/.5 r/.5 78/.5 79/.5 r/.5 83/1 84/.5 r/.5 83/.5 81/.5 79/1 r/1 78/.5 81/.5 r/.5 80/.5 81/.5 r/.5 84/1 83/.5 r/.5 81/.5 78/.5 79/1 r/1 71/.5 76/.5 79/.5 r/.5 83/1 81/.5 79/.5 76/.5 r/.5 72/.5 r/.5 76/.5 79/.5 81/1 81/.5 78/.5 r/.5 74/.5 72/.5 r/.5 78/.5 81/.5 79/.5 r/.5 74/.5 r/.5 67/1 r/1",
+    fin: { q: 0.36, alza: 0, acordes: ACS("C D7"), mel: "76/.5 79/.5 84/.5 r/.5 84/.5 83/.5 r/1 81/.5 78/.5 74/.5 r/.5 78/.5 81/.5 r/1 79/2" } },
+  { id: "vecindad", grupo: "Año nuevo", nombre: "Sonora de la vecindad", dato: "Original, con saxofón", ritmo: "sonora", voz: "sax", q: 0.43, n: 4, alza: 0, tono: AC("F"),
+    acordes: ACS("F Dm Gm C7 Am Dm Gm-C7 F"),
+    mel: "69/.5 72/.5 77/1 77/.5 79/.5 81/1 77/1.5 74/.5 69/2 70/.5 74/.5 79/1 79/.5 81/.5 82/1 79/1.5 76/.5 72/1 r/1 84/1 81/.5 84/.5 r/.5 81/.5 76/1 77/1 74/.5 77/.5 r/.5 74/.5 69/1 82/.5 79/.5 74/.5 79/.5 76/.5 79/.5 82/.5 79/.5 81/.5 79/.5 77/2 r/1",
+    fin: { q: 0.44, alza: 0, acordes: ACS("Bb C7"), mel: "74/.5 77/.5 82/1 82/.5 81/.5 77/1 76/.5 79/.5 82/1 79/.5 76/.5 72/1 77/2" } },
+  { id: "luceros", grupo: "Año nuevo", nombre: "Gaita de los luceros", dato: "Original, estilo zuliano", ritmo: "gaita", voz: "trompetas", q: 0.15, n: 6, alza: 0, tono: AC("D"),
+    acordes: ACS("D G A7 D Bm Em A7 D"),
+    mel: "78/1 76/1 78/1 81/2 78/1 79/2 78/1 79/1 81/1 83/1 85/2 81/1 79/1 78/1 76/1 78/3 r/1 74/1 76/1 78/2 83/1 83/1 81/1 78/1 79/2 76/1 71/1 74/1 76/1 73/1 76/1 79/1 81/2 79/1 78/1 76/1 74/2 r/2",
+    fin: { q: 0.15, alza: 0, acordes: ACS("G D A7 A7"), mel: "79/1 83/1 86/1 83/2 79/1 81/2 78/1 74/1 78/1 81/1 79/1 76/1 73/1 76/1 79/1 81/1 85/2 81/1 79/1 76/1 73/1 74/2" } },
+  { id: "diciembre", grupo: "Año nuevo", nombre: "Gaita del otro diciembre", dato: "Original, con flauta y tambora", ritmo: "gaita", voz: "flauta", q: 0.16, n: 6, alza: 0, tono: AC("Em"),
+    acordes: ACS("Em Em Am Em C D B7 Em"),
+    mel: "71/2 76/1 76/2 74/1 76/1 78/1 79/1 76/3 81/2 79/1 76/1 72/1 76/1 79/2 78/1 76/3 72/1 76/1 79/1 84/2 83/1 81/2 78/1 74/1 78/1 81/1 83/1 81/1 78/1 75/2 78/1 76/3 r/3",
+    fin: { q: 0.16, alza: 0, acordes: ACS("Am Em B7 B7"), mel: "81/2 76/1 72/1 76/1 81/1 79/2 76/1 71/1 76/1 79/1 78/1 75/1 71/1 75/1 78/1 81/1 83/2 81/1 78/1 75/1 78/1 76/2" } },
+  { id: "copa", grupo: "Año nuevo", nombre: "Copa en alto", dato: "Original, balada para brindar", ritmo: "balada", voz: "violin", q: 0.66, n: 4, alza: 0, tono: AC("C"),
+    acordes: ACS("C E7 Am F C Dm G7 C"),
+    mel: "76/1.5 74/.5 72/1 79/1 80/1.5 76/.5 74/2 81/1 r/.5 79/.5 76/1 72/1 77/1.5 76/.5 77/1 81/1 79/2 84/1 83/1 81/1 77/.5 79/.5 81/1 74/1 71/1 74/1 77/1.5 74/.5 72/3 r/1",
+    fin: { q: 0.66, alza: 0, acordes: ACS("F-G7"), mel: "81/1 77/.5 81/.5 83/1 79/.5 74/.5 72/2" } },
+  { id: "cafe", grupo: "Año nuevo", nombre: "Primer café del año", dato: "Original, bolero con guitarra", ritmo: "bolero", voz: "guitarra", q: 0.56, n: 4, alza: 0, tono: AC("G"),
+    acordes: ACS("G Em Cm D7 G B7 C-D7 G"),
+    mel: "74/1 71/.5 74/.5 79/1.5 78/.5 76/3 r/1 75/1 72/.5 75/.5 79/1.5 75/.5 74/3 r/1 71/.5 74/.5 79/.5 81/.5 83/2 81/.5 78/.5 75/.5 78/.5 83/2 79/1 76/1 78/1 74/.5 72/.5 71/1 69/1 67/1 r/1",
+    fin: { q: 0.6, alza: 0, acordes: ACS("C-D7"), mel: "76/.5 79/.5 84/1 81/.5 78/.5 74/1 79/2" } },
+  { id: "maleta", grupo: "Año nuevo", nombre: "Merengue de la maleta", dato: "Original, con acordeón", ritmo: "merengue", voz: "acordeon", q: 0.25, n: 4, alza: 0, tono: AC("Dm"),
+    acordes: ACS("Dm C Bb A7 Dm Gm A7 Dm"),
+    mel: "81/.5 77/.5 74/.5 77/.5 81/.5 r/.5 81/1 79/.5 76/.5 72/.5 76/.5 79/.5 r/.5 79/1 77/.5 74/.5 70/.5 74/.5 77/.5 r/.5 82/1 81/.5 76/.5 73/.5 76/.5 79/.5 r/.5 81/1 86/1 81/.5 77/.5 r/.5 77/.5 79/.5 81/.5 82/.5 r/.5 79/.5 r/.5 74/.5 79/.5 82/1 79/.5 r/.5 81/.5 r/.5 76/.5 73/.5 76/.5 79/.5 77/.5 76/.5 74/1 r/.5 69/.5 74/1",
+    fin: { q: 0.3, alza: 0, acordes: ACS("Gm A7 A7"), mel: "82/.5 79/.5 74/.5 79/.5 82/.5 r/.5 86/1 85/.5 81/.5 76/.5 81/.5 85/.5 r/.5 81/1 79/.5 76/.5 73/.5 76/.5 79/.5 r/.5 81/.5 r/.5 74/2" } },
   { id: "auld", grupo: "Año nuevo", nombre: "Auld Lang Syne", dato: "La del brindis de las doce", ritmo: "polka", voz: "campana", q: 1 / 3, n: 4, alza: 1, tono: FA7,
     acordes: [FA7, DO7, FA7, SIb, FA7, DO7, [SIb, DO7], FA7],
     mel: "60/1 65/1.5 65/.5 65/1 69/1 67/1.5 65/.5 67/1 69/1 65/1.5 65/.5 69/1 72/1 74/3 74/1 72/1.5 69/.5 69/1 65/1 67/1.5 65/.5 67/1 69/1 65/1.5 62/.5 62/1 60/1 65/3",
@@ -366,6 +406,25 @@ function acompanar(p, t, q, c, ac) {
     guitarra(p, t, ac[0] + 12, 0.26, -0.1, 2.2); guitarra(p, t + 2 * q, ac[0] + 19, 0.17, -0.1, 1.6);
     for (let i = 1; i < 8; i++) guitarra(p, t + i * q * 0.5, ac[1 + [0, 0, 1, 2, 1, 0, 1, 2][i]], i % 2 ? 0.12 : 0.15, i % 2 ? -0.4 : -0.15, 1.6);
     cascabel(p, t + q, 0.03, 1); cascabel(p, t + 3 * q, 0.04, 3);
+  } else if (c.ritmo === "sonora") { // piano, clave, bongó y bajo que se adelanta
+    bajo(p, t, bajoDe(par[0]), 0.4); bajo(p, t + 1.5 * q, bajoDe(par[0]) + 7, 0.34); bajo(p, t + 2 * q, bajoDe(par[1]), 0.3); bajo(p, t + 3.5 * q, bajoDe(par[1]) + 12, 0.32);
+    for (const b of [0.5, 1, 2, 2.5, 3.5]) { const a = en(b); campana(p, t + b * q, a[1], 0.055, -0.4); marimba(p, t + b * q, a[2] + 12, 0.08, -0.3); marimba(p, t + b * q, a[3], 0.08, -0.15); }
+    for (const b of [0, 1.5, 3]) tambor(p, t + b * q, 0.15, 1150); for (let i = 0; i < 8; i++) { tambor(p, t + i * q * 0.5, i % 4 === 2 ? 0.2 : 0.09, i === 7 ? 260 : 430); platillo(p, t + i * q * 0.5, i % 2 ? 0.11 : 0.07, 0.05, i); }
+    tambor(p, t + 3 * q, 0.3, 200); tambor(p, t + 3.5 * q, 0.24, 200); bombo(p, t + 1.5 * q, 0.2);
+  } else if (c.ritmo === "gaita") { // 6/8 zuliano: furro, tambora, charrasca y cuatro
+    const b1 = bajoDe(par[0]), b2 = bajoDe(par[1]) + (par[0] === par[1] ? 7 : 0); tuba(p, t, b1, q * 1.6, 0.34); tuba(p, t + 2 * q, b1 + 12, q * 0.7, 0.14); tuba(p, t + 3 * q, b2, q * 1.6, 0.3); bombo(p, t, 0.36); bombo(p, t + 3 * q, 0.26);
+    for (const [b, f, v] of [[1, 300, 0.16], [2, 170, 0.3], [4, 300, 0.16], [5, 170, 0.3]]) tambor(p, t + b * q, v, f);
+    for (let b = 0; b < 6; b++) guiro(p, t + b * q, q * (b % 3 ? 0.35 : 0.8), b % 3 ? 0.12 : 0.18);
+    for (const b of [0, 2, 3, 5]) rasgueo(p, t + b * q, en(b), b % 3 ? 0.075 : 0.055, -0.3, 0.22); cascabel(p, t + 2 * q, 0.06, 2); cascabel(p, t + 5 * q, 0.06, 5);
+  } else if (c.ritmo === "balada") { // despacito: piano, cuerdas y batería suave
+    bajo(p, t, bajoDe(par[0]), 0.42); bajo(p, t + 1.5 * q, bajoDe(par[0]) + 7, 0.2); bajo(p, t + 2 * q, bajoDe(par[1]), 0.36);
+    for (let i = 0; i < 8; i++) { const a = en(i * 0.5); campana(p, t + i * q * 0.5, a[1 + [0, 1, 2, 1][i % 4]], i % 4 ? 0.1 : 0.13, -0.25); platillo(p, t + i * q * 0.5, i % 2 ? 0.04 : 0.06, 0.05, i); }
+    for (const b of [0, 2]) for (const m of en(b).slice(1)) violin(p, t + b * q, m, q * 1.95, 0.022, b ? 0.35 : -0.35);
+    bombo(p, t, 0.34); bombo(p, t + 2 * q, 0.26); bombo(p, t + 2.5 * q, 0.16); caja(p, t + q, 0.13); caja(p, t + 3 * q, 0.13);
+  } else if (c.ritmo === "bolero") { // guitarra, maracas y bongó quedito
+    bajo(p, t, bajoDe(par[0]), 0.4); bajo(p, t + 2 * q, bajoDe(par[1]), 0.3); bajo(p, t + 3 * q, bajoDe(par[1]) + 7, 0.26);
+    for (let i = 0; i < 8; i++) { const a = en(i * 0.5); guitarra(p, t + i * q * 0.5, a[1 + [0, 1, 2, 1, 2, 1, 2, 1][i]], i % 2 ? 0.1 : 0.13, -0.35, 0.9); platillo(p, t + i * q * 0.5, i % 2 ? 0.05 : 0.08, 0.05, i); }
+    for (const [b, f, v] of [[1, 380, 0.12], [1.5, 380, 0.09], [3, 240, 0.17], [3.5, 240, 0.12]]) tambor(p, t + b * q, v, f);
   } else if (c.ritmo === "rock") {
     for (let i = 0; i < 8; i++) { bajo(p, t + i * q * 0.5, bajoDe(ac) + [0, 0, 4, 4, 7, 7, 9, 7][i], i % 2 ? 0.26 : 0.4); platillo(p, t + i * q * 0.5, i % 2 ? 0.07 : 0.12, 0.05, i); }
     bombo(p, t, 0.5); bombo(p, t + 2 * q, 0.5); bombo(p, t + 2.5 * q, 0.34); for (const b of [1, 3]) { caja(p, t + b * q, 0.36); palmada(p, t + b * q, 0.16); for (const m of ac.slice(1)) marimba(p, t + b * q, m + 12, 0.06, -0.3); }
@@ -405,7 +464,7 @@ function tramo(p, t, c, x, hasta, desde = -9) {
 function cerrarCancion(p, f, c) {
   const x = c.fin, { notas, largo } = leerMel(x.mel), total = (largo - notas[notas.length - 1][2]) * x.q, t = f - total, ult = notas[notas.length - 1][1], a = c.tono, raiz = a[0] > 47 ? a[0] - 12 : a[0];
   tramo(p, t, c, { ...x, mel: x.mel.split(" ").slice(0, -1).join(" ") }, f);
-  const quieta = c.ritmo === "guitarra", golpe = (u, d, v) => { if (quieta) { rasgueo(p, u, a, 0.17 * v, 0, 1.6); guitarra(p, u, ult, 0.3, 0.1, 1.6); return; } cantar(p, u, 1, c, a, ult, d); for (const m of a.slice(1)) { trompeta(p, u, m + 12, d, 0.05 * v, 0); campana(p, u, m + 24, 0.07 * v); } bajo(p, u, raiz, 0.5); caja(p, u, 0.28); };
+  const quieta = c.ritmo === "guitarra" || c.ritmo === "bolero", golpe = (u, d, v) => { if (quieta) { rasgueo(p, u, a, 0.17 * v, 0, 1.6); guitarra(p, u, ult, 0.3, 0.1, 1.6); return; } cantar(p, u, 1, c, a, ult, d); for (const m of a.slice(1)) { trompeta(p, u, m + 12, d, 0.05 * v, 0); campana(p, u, m + 24, 0.07 * v); } bajo(p, u, raiz, 0.5); caja(p, u, 0.28); };
   golpe(f, 0.5, 1); for (let i = 0; i < 6; i++) cascabel(p, f + i * 0.08, 0.16 - i * 0.02, i); bajo(p, f + 0.52, raiz + 7, 0.4); golpe(f + 0.78, 0.3, 1.2);
   return t;
 }
@@ -480,7 +539,7 @@ let obrero, turno = 0; const pendientes = new Map();
 export function pedirPista(tipo, ...args) {
   if (obrero === undefined) {
     try {
-      obrero = new Worker(new URL("./sonido-obrero.js?v=15", import.meta.url), { type: "module" });
+      obrero = new Worker(new URL("./sonido-obrero.js?v=16", import.meta.url), { type: "module" });
       obrero.onmessage = ({ data }) => { pendientes.get(data.n)?.ok(data.pista); pendientes.delete(data.n); };
       obrero.onerror = () => { obrero = null; for (const q of pendientes.values()) q.ok(fabricar(q.tipo, q.args)); pendientes.clear(); };
     } catch { obrero = null; }

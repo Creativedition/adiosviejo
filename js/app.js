@@ -1,12 +1,12 @@
 // Pantallas: decorar → pegarle → video para compartir.
 import { lienzo, limitar, mezclar, azar, claro, oscuro, luz } from "./base.js";
 import { VIEJO, NUEVO, ABIERTA, ABRE } from "./anio.js";
-import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=15";
-import { hacerPiezas, muestraFigura } from "./figuras.js?v=15";
-import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=15";
-import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=15";
-import { Sonido, CANCIONES } from "./sonido.js?v=15";
-import { hacerVideo, fotoChica, rotulo } from "./video.js?v=15";
+import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=16";
+import { hacerPiezas, muestraFigura } from "./figuras.js?v=16";
+import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=16";
+import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=16";
+import { Sonido, CANCIONES } from "./sonido.js?v=16";
+import { hacerVideo, fotoChica, rotulo } from "./video.js?v=16";
 import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js";
 
 const $ = (s) => document.querySelector(s), nuevo = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
