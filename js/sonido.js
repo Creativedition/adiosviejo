@@ -510,6 +510,7 @@ const EFECTOS = {
   golpe3: () => { const p = new Pista(0.7); palazo(p, 0, 0.95, 323, 1.24); return cerrar(p); },
   romper: () => { const p = new Pista(6.4); romper(p, 0, 555); chifladores(p, 0); return cerrar(p); },
   burla: () => { const p = new Pista(2.9); burla(p, 0.02); return cerrar(p); },
+  ruleta: () => { const p = new Pista(4), n = 60; for (let k = 1; k <= n; k++) { const t = 3 * (1 - Math.cbrt(1 - k / n)); if (t < 2.9) p.poner(t, 0.04, 0.3, 0, (u) => Math.sin(TAU * (k % 2 ? 1500 : 1180) * u) * Math.exp(-u * 120)); } [79, 84, 88].forEach((m, k) => campana(p, 3 + k * 0.09, m, 0.26)); return cerrar(p); }, // tic, tic, tic… y campanita al parar
   campanadas: () => { const p = new Pista(7.6); campanadas(p, 1); return cerrar(p); },
 };
 // Lo que suena al romperla y al escoger la canción: la melodía completa y su final.
@@ -539,7 +540,7 @@ let obrero, turno = 0; const pendientes = new Map();
 export function pedirPista(tipo, ...args) {
   if (obrero === undefined) {
     try {
-      obrero = new Worker(new URL("./sonido-obrero.js?v=16", import.meta.url), { type: "module" });
+      obrero = new Worker(new URL("./sonido-obrero.js?v=17", import.meta.url), { type: "module" });
       obrero.onmessage = ({ data }) => { pendientes.get(data.n)?.ok(data.pista); pendientes.delete(data.n); };
       obrero.onerror = () => { obrero = null; for (const q of pendientes.values()) q.ok(fabricar(q.tipo, q.args)); pendientes.clear(); };
     } catch { obrero = null; }

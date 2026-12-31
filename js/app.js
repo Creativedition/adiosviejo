@@ -1,12 +1,12 @@
 // Pantallas: decorar → pegarle → video para compartir.
 import { lienzo, limitar, mezclar, azar, claro, oscuro, luz } from "./base.js";
 import { VIEJO, NUEVO, ABIERTA, ABRE } from "./anio.js";
-import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=16";
-import { hacerPiezas, muestraFigura } from "./figuras.js?v=16";
-import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=16";
-import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=16";
-import { Sonido, CANCIONES } from "./sonido.js?v=16";
-import { hacerVideo, fotoChica, rotulo } from "./video.js?v=16";
+import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=17";
+import { hacerPiezas, muestraFigura } from "./figuras.js?v=17";
+import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=17";
+import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=17";
+import { Sonido, CANCIONES } from "./sonido.js?v=17";
+import { hacerVideo, fotoChica, rotulo } from "./video.js?v=17";
 import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js";
 
 const $ = (s) => document.querySelector(s), nuevo = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
@@ -154,7 +154,7 @@ function ponerModo(m) { modo = document.body.dataset.modo = m; $("#turno").hidde
 function empezar(equipo = null) {
   if (!ABIERTA) return; if (!Array.isArray(equipo)) equipo = null;
   vuelta++; sonido.despertar(); sonido.callar(); sonido.preparar(cancion); if (escena.p.sonido) sonido.traer(escena.p.sonido); $("#recado").classList.remove("ver"); $("#final").hidden = true; $("#video").pause(); $("#tira").replaceChildren();
-  juego = partido(diseno); if (equipo) Object.assign(juego, { equipo, fallos: equipo.map(() => 0), castigo: equipo.map(() => false), brincados: [], turno: 0, total: golpesDeEquipo(equipo.length), esperando: true }); document.body.classList.toggle("en-equipo", !!equipo); escena.semilla = juego.semilla; escena.t = 0; escena.reiniciar(); ponerModo("jugar"); pintarMarcador(); if (equipo) return verOrden(juego); pista(`¡Tócala para pegarle!\nCon ${FALLAS} fallas se acaba`); $("#pegar").focus({ preventScroll: true });
+  juego = partido(diseno); if (equipo) Object.assign(juego, { equipo, fallos: equipo.map(() => 0), castigo: equipo.map(() => false), brincados: [], turno: 0, total: golpesDeEquipo(equipo.length), quedan: 0, esperando: true }); escena.ritmo = equipo ? Math.min(1, 12 / juego.total) : 1; if (equipo) sonido.traer("ruleta"); document.body.classList.toggle("en-equipo", !!equipo); escena.semilla = juego.semilla; escena.t = 0; escena.reiniciar(); ponerModo("jugar"); pintarMarcador(); if (equipo) return verOrden(juego); pista(`¡Tócala para pegarle!\nCon ${FALLAS} fallas se acaba`); $("#pegar").focus({ preventScroll: true });
 }
 function pegar(x, y) {
   if (modo !== "jugar" || !juego || juego.esperando || juego.listo || document.hidden || performance.now() < juego.desde) return;
@@ -165,10 +165,10 @@ function pegar(x, y) {
       if (juego !== este || modo !== "jugar") return;
       const g = { x, y, lado, falla: true, en: escena.aLocal(x, y), quien }; este.golpes.push(g); este.fallas++;
       if (quien) { // entre varios nadie queda fuera: al segundo fallo pierde su siguiente turno y su cuenta vuelve a cero
-        const i = este.turno, dos = ++este.fallos[i] >= FALLOS; if (dos) { este.fallos[i] = 0; este.castigo[i] = true; } escena.fallar(g); pintarMarcador(); sonido.tocar("burla", 0.4);
-        pista(dos ? `¡2 fallos! ${quien}\npierde 1 turno` : `¡Falló ${quien}!`, 2.4); setTimeout(() => siguiente(este), 2500); return;
+        const i = este.turno, dos = ++este.fallos[i] >= FALLOS; este.quedan--; if (dos) { este.fallos[i] = 0; este.castigo[i] = true; este.quedan = 0; } escena.fallar(g); pintarMarcador(); sonido.tocar("burla", 0.4);
+        pista(dos ? `¡2 fallos! ${quien}\npierde 1 turno` : `¡Falló ${quien}!${este.quedan ? `\n${leQuedan(este.quedan)}` : ""}`, este.quedan ? 1.6 : 2.4); if (este.quedan) setTimeout(() => { este.esperando = false; }, 900); else setTimeout(() => siguiente(este), 2500); return;
       }
-            este.listo = este.fallas >= FALLAS; escena.fallar(g); pintarMarcador();
+      este.listo = este.fallas >= FALLAS; escena.fallar(g); pintarMarcador();
       const faltan = FALLAS - este.fallas; pista(faltan > 1 ? `Te quedan ${faltan} fallas` : faltan ? "¡Cuidado! Otra falla y se acaba" : `¡${FALLAS} fallas! Se acabó`, faltan ? 1.4 : 0);
       if (este.listo) perder(este); else setTimeout(() => { este.esperando = false; }, 560); // un toque doble sin querer no cuenta
     }, 100);
@@ -177,12 +177,12 @@ function pegar(x, y) {
   const n = este.aciertos + 1, ultimo = n >= este.total; sonido.tocar(ultimo ? "romper" : "golpe" + (1 + ((n - 1) % 3)), 0.1); if (ultimo && escena.p.sonido) sonido.tocar(escena.p.sonido, 0.1);
   setTimeout(() => {
     if (juego !== este || modo !== "jugar") return;
-    const g = escena.planearGolpe(x, y, ultimo); g.en = escena.aLocal(x, y); g.lado = lado; g.quien = quien; este.golpes.push(g); este.aciertos = n; este.listo = ultimo; escena.golpear(g); pintarMarcador(); pista(""); navigator.vibrate?.(ultimo ? [60, 260, 220] : 45);
-    if (ultimo) terminar(este); else if (quien) setTimeout(() => siguiente(este), 1700); else setTimeout(() => { este.esperando = false; }, 430);
+    const g = escena.planearGolpe(x, y, ultimo); g.en = escena.aLocal(x, y); g.lado = lado; g.quien = quien; este.golpes.push(g); este.aciertos = n; este.listo = ultimo; if (quien) este.quedan--; escena.golpear(g); pintarMarcador(); pista(""); navigator.vibrate?.(ultimo ? [60, 260, 220] : 45);
+    if (ultimo) terminar(este); else if (quien && !este.quedan) setTimeout(() => siguiente(este), 1700); else setTimeout(() => { este.esperando = false; }, quien ? 650 : 430);
   }, 100);
 }
 function tomarFoto() { // se toma sola a la mitad de cada golpe
-  const este = juego, n = este.fotos.length, c = lienzo(ANCHO_ESC, ALTO_ESC); escena.dibujar(c.getContext("2d"), {}); este.fotos.push(fotoChica(c));
+  const este = juego, n = este.fotos.length, c = lienzo(ANCHO_ESC, ALTO_ESC); escena.dibujar(c.getContext("2d"), {}); este.fotos.push(n < 16 ? fotoChica(c) : null); // en partidas largas, las demás se sacan de la captura al armar el video
   c.toBlob((b) => { if (!b) return; const g = este.golpes[n], t = rotulo(este.golpes, n); este.capturas[n] = { b, t }; if (juego !== este) return; $("#tira").append(nuevo("li", { className: g.falla ? "falla" : "" }, nuevo("img", { src: URL.createObjectURL(b), alt: t }))); if (este.equipo && $("#tira").children.length > 10) $("#tira").firstChild.remove(); este.trasFoto?.(); }, "image/jpeg", 0.88);
 }
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -191,8 +191,9 @@ const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 const MINIMO = 3, MAXIMO = 10, FALLOS = 2;
 // Quién sigue, a quién se brinca por castigo y qué castigos quedan pendientes.
 function proximo(j) { const castigo = [...j.castigo], brinca = []; let i = j.turno; for (;;) { i = (i + 1) % castigo.length; if (!castigo[i]) return { i, castigo, brinca }; castigo[i] = false; brinca.push(j.equipo[i]); } }
-// Se rompe con jugadores + 3 a jugadores + 8 aciertos; mientras más alto, menos seguido sale.
-function golpesDeEquipo(n) { let r = alAzar(1, 100), k = 3; for (const p of [25, 25, 25, 13, 8, 4]) { if (r <= p) break; r -= p; k++; } return n + Math.min(k, 8); }
+// Se rompe con (jugadores + 3) × POR a (jugadores + 8) × POR aciertos; mientras más alto, menos seguido sale.
+const POR = 3; // para partidas más largas o más cortas, basta cambiar este número
+function golpesDeEquipo(n) { let r = alAzar(1, 100), k = 3; for (const p of [25, 25, 25, 13, 8, 4]) { if (r <= p) break; r -= p; k++; } k = Math.min(k, 8); return (n + k) * POR - (k > 3 ? alAzar(0, POR - 1) : 0); }
 const barajar = (l) => { const o = [...l]; for (let i = o.length - 1; i > 0; i--) { const j = alAzar(0, i); [o[i], o[j]] = [o[j], o[i]]; } return o; };
 const corto = (t) => [...limpio(t)].slice(0, 18).join("").trim();
 // Dos personas con el mismo nombre: la segunda sale como "Ana 2".
@@ -215,23 +216,33 @@ function agregarCaja(valor = "", foco = false) {
 function verJugadores() { if (!ABIERTA) return; sonido.despertar(); $("#lista-jugadores").replaceChildren(); for (let i = 0; i < Math.max(MINIMO, jugadores.length); i++) agregarCaja(jugadores[i] || ""); revisarLista(); $("#jugadores").showModal(); }
 function sortear(nombres) { equipo = sinRepetir(nombres.map(corto).filter(Boolean)).slice(0, MAXIMO); if (equipo.length < MINIMO) return; if ($("#jugadores").open) $("#jugadores").close(); empezar(barajar(equipo)); noSalirse(); }
 
-// Tarjeta entre palazo y palazo: nadie pega hasta que quien sigue toca su propio nombre.
+// Ruleta: 11 casillas parejas (un 4, dos 3, cuatro 2 y cuatro 1). Primero sale la casilla y luego gira 3 segundos hasta dejarla bajo la flecha.
+const CASILLAS = [4, 1, 2, 1, 3, 2, 1, 2, 3, 1, 2], GAJO = 360 / CASILLAS.length, GIRO = 3000;
+const palazos = (n) => `${n} ${n === 1 ? "palazo" : "palazos"}`, leQuedan = (n) => `Le ${n === 1 ? "queda" : "quedan"} ${n}`;
+CASILLAS.forEach((n, i) => { const s = nuevo("span", { textContent: n }); s.style.transform = `rotate(${(i + 0.5) * GAJO}deg)`; $("#disco").append(s); });
+{ const tono = { 1: ["#fff3d6", "#fbe3b0"], 2: ["#00a5b5"], 3: ["#b98ae8"], 4: ["#ffc21a"] }; $("#disco").style.background = `conic-gradient(${CASILLAS.map((n, i) => `${tono[n][i % tono[n].length]} ${i * GAJO}deg ${(i + 1) * GAJO}deg`).join(",")})`; }
+function girar() {
+  const i = alAzar(0, CASILLAS.length - 1), d = $("#disco"), fin = 360 * 6 - (i + 0.5) * GAJO + alAzar(-11, 11); $("#salio").textContent = "?"; $("#salieron").textContent = "Gira la ruleta…"; $("#ruleta").classList.remove("ya");
+  d.style.transition = "none"; d.style.transform = "rotate(0deg)"; void d.offsetWidth; d.style.transition = `transform ${GIRO}ms cubic-bezier(.3333, 1, .6667, 1)`; d.style.transform = `rotate(${fin}deg)`; sonido.tocar("ruleta");
+  return { n: CASILLAS[i], parar() { d.style.transition = "none"; $("#salio").textContent = CASILLAS[i]; $("#salieron").textContent = `¡${palazos(CASILLAS[i])}!`; $("#ruleta").classList.add("ya"); } };
+}
+
+// Tarjeta entre turno y turno: nadie pega hasta que quien sigue toca su propio nombre.
 let tarjetas = 0;
 function tarjeta(este, titulo, cuerpo, boton, alTocar, es = false) {
   const t = $("#turno"), b = $("#turno-listo"); $("#turno-titulo").textContent = titulo; $("#turno-cuerpo").replaceChildren(...cuerpo); b.textContent = boton; b.classList.toggle("es-nombre", !!es); b.setAttribute("aria-label", es ? `Soy ${boton}, me toca pegar` : boton); b.disabled = true; t.hidden = false; prenderPantalla();
-  const yo = ++tarjetas, prender = () => { delete b.dataset.cuenta; b.disabled = false; b.focus({ preventScroll: true }); };
-  const contar = (k) => { if (juego !== este || t.hidden || yo !== tarjetas) return; if (!k) return prender(); b.dataset.cuenta = k; setTimeout(contar, 1000, k - 1); };
-  delete b.dataset.cuenta; if (es) contar(3); else setTimeout(contar, 450, 0); // el nombre se prende al terminar el 3, 2, 1
-  b.onclick = () => { if (juego !== este || b.disabled) return; sonido.despertar(); alTocar(); };
+  const yo = ++tarjetas, rueda = (($("#ruleta").hidden = !es), es ? girar() : null);
+  setTimeout(() => { if (juego !== este || t.hidden || yo !== tarjetas) return; rueda?.parar(); b.disabled = false; b.focus({ preventScroll: true }); }, es ? GIRO + 50 : 450); // el nombre se prende hasta que para la ruleta
+  b.onclick = () => { if (juego !== este || b.disabled) return; sonido.despertar(); alTocar(rueda?.n); };
 }
-function verOrden(este) { tarjeta(este, "El orden salió así", [nuevo("ol", {}, ...este.equipo.map((n) => nuevo("li", { textContent: n }))), nuevo("p", { textContent: "Con 2 fallos, pierdes 1 turno." })], "Empezar", () => verTurno(este)); }
+function verOrden(este) { tarjeta(este, "El orden salió así", [nuevo("ol", {}, ...este.equipo.map((n) => nuevo("li", { textContent: n }))), nuevo("p", { textContent: "La ruleta te da de 1 a 4 palazos por turno. Con 2 fallos, pierdes 1 turno." })], "Empezar", () => verTurno(este)); }
 function verTurno(este) {
   const quien = este.equipo[este.turno], sigue = este.equipo[proximo(este).i], b = este.brincados; pista("");
-  tarjeta(este, "Le toca a", [nuevo("p", { textContent: "Al terminar la cuenta, toca tu nombre y dale un palazo." }), ...(este.fallos[este.turno] ? [nuevo("p", { className: "ojo", textContent: "¡Cuidado! Otro fallo y pierdes 1 turno." })] : []), nuevo("p", { className: "sigue", textContent: sigue === quien ? "Después te toca otra vez" : `Después sigue ${sigue}` }), ...(b.length ? [nuevo("p", { className: "brinco", textContent: `${b.length > 1 ? b.slice(0, -1).join(", ") + " y " + b.at(-1) + " pierden" : b[0] + " pierde"} este turno` })] : [])], quien, () => {
-    $("#turno").hidden = true; este.desde = performance.now() + 350; este.esperando = false; pista(`¡Dale, ${quien}!`, 1.8); $("#pegar").focus({ preventScroll: true });
+  tarjeta(este, "Le toca a", [nuevo("p", { textContent: "Cuando pare la ruleta, toca tu nombre." }), ...(este.fallos[este.turno] ? [nuevo("p", { className: "ojo", textContent: "¡Cuidado! Otro fallo y pierdes 1 turno." })] : []), nuevo("p", { className: "sigue", textContent: sigue === quien ? "Después te toca otra vez" : `Después sigue ${sigue}` }), ...(b.length ? [nuevo("p", { className: "brinco", textContent: `${b.length > 1 ? b.slice(0, -1).join(", ") + " y " + b.at(-1) + " pierden" : b[0] + " pierde"} este turno` })] : [])], quien, (n) => {
+    $("#turno").hidden = true; este.quedan = n; pintarMarcador(); este.desde = performance.now() + 600; este.esperando = false; pista(`¡Dale, ${quien}!\nTienes ${palazos(n)}`, 1.8); $("#pegar").focus({ preventScroll: true });
   }, true);
 }
-function siguiente(este) { if (juego !== este || modo !== "jugar") return; const p = proximo(este); este.turno = p.i; este.castigo = p.castigo; este.brincados = p.brinca; verTurno(este); }
+function siguiente(este) { if (juego !== este || modo !== "jugar") return; const p = proximo(este); este.turno = p.i; este.castigo = p.castigo; este.brincados = p.brinca; este.quedan = 0; pintarMarcador(); verTurno(este); }
 // Que la pantalla no se apague mientras el celular anda de mano en mano, y que el botón de atrás no tire la partida.
 let vela = null;
 async function prenderPantalla() { try { if (!vela || vela.released) vela = await navigator.wakeLock?.request("screen"); } catch { vela = null; } }
@@ -239,6 +250,7 @@ function noSalirse() { try { history.pushState({ pinata: 1 }, ""); } catch {} }
 addEventListener("popstate", () => { if (juego?.equipo && modo === "jugar" && !juego.listo) { noSalirse(); recado("La partida sigue. Para dejarla, toca Salir."); } });
 
 function pintarMarcador() {
+  const q = $("#quedan"), n = juego.equipo && !juego.listo ? juego.quedan : 0; q.hidden = !n; if (n) q.replaceChildren(nuevo("span", { textContent: juego.equipo[juego.turno] }), nuevo("b", { textContent: n === 1 ? "último palazo" : `quedan ${n} palazos` }));
   if (juego.equipo) { $("#aciertos").textContent = juego.aciertos; $("#fallas").replaceChildren(nuevo("b", { textContent: juego.fallas })); $("#marcador").setAttribute("aria-label", `Aciertos: ${juego.aciertos}. Fallas: ${juego.fallas}.`); return; }
   $("#aciertos").textContent = juego.aciertos; $("#fallas").replaceChildren(...Array.from({ length: FALLAS }, (_, i) => nuevo("i", { className: i < juego.fallas ? "va" : "" })));
   $("#marcador").setAttribute("aria-label", `Aciertos: ${juego.aciertos}. Fallas: ${juego.fallas} de ${FALLAS}.`);
@@ -255,7 +267,7 @@ async function terminar(este) {
   const quien = este.golpes[este.golpes.length - 1].quien; ponerQuien(quien);
   try {
     await Promise.all([document.fonts.load("60px Chicle"), document.fonts.load("700 40px Rubik")]).catch(() => {});
-    const v = await hacerVideo({ diseno: este.d, semilla: este.semilla, golpes: este.golpes, fotos: este.fotos, cancion: este.cancion, extra: escena.p.sonido, nombre: este.nombre, piezas: escena.p, fondo: escena.fondo, direccion: CORTA }, (p) => { if (yo === vuelta) $(".barra i").style.transform = `scaleX(${limitar(p, 0, 1)})`; }, () => yo !== vuelta);
+    const v = await hacerVideo({ diseno: este.d, semilla: este.semilla, golpes: este.golpes, fotos: este.fotos.map((f, i) => f || este.capturas[i]?.b), cancion: este.cancion, extra: escena.p.sonido, nombre: este.nombre, piezas: escena.p, fondo: escena.fondo, direccion: CORTA }, (p) => { if (yo === vuelta) $(".barra i").style.transform = `scaleX(${limitar(p, 0, 1)})`; }, () => yo !== vuelta);
     if (yo !== vuelta) return; v.nuevo = NUEVO; v.quien = quien; guardarArchivo("video", v); ponerVideo(v);
   } catch (e) {
     if (yo !== vuelta) return; console.warn("video", e); $("#armando").hidden = true; avisar("Este navegador no pudo armar el video. Tus fotos sí quedaron: tócalas para compartirlas. Para el video, abre la página en Chrome o Safari.");
@@ -271,7 +283,7 @@ function mostrarFinal(capturas, perdio = null) {
   perdida = !!perdio; $("#final").classList.toggle("perdio", perdida); $("#perdiste").textContent = perdio ? `Fallaste ${FALLAS} veces y el ${VIEJO} sigue ahí colgado. ${perdio.aciertos ? `Le diste ${perdio.aciertos} ${perdio.aciertos === 1 ? "vez" : "veces"}.` : "No le diste ni una."} ¡Va de nuevo!` : "";
   anioVideo = NUEVO; ponerQuien(""); if (perdio) $("#titulo-final").textContent = "¡Se te fue viva la piñata!"; ponerModo("final"); avisar(""); $("#armando").hidden = true; const v = $("#video"); v.hidden = true; v.removeAttribute("src"); $("#compartir").disabled = $("#bajar").disabled = true; $("#final").hidden = false; $("#final").scrollTop = 0;
   album.forEach((u) => URL.revokeObjectURL(u)); album = [];
-  $("#album").replaceChildren(...capturas.map((q, i) => { const { b, t } = q.b ? q : { b: q, t: i === capturas.length - 1 ? "¡Se rompió!" : `Golpe ${i + 1}` }, u = URL.createObjectURL(b); album.push(u); return nuevo("li", {}, nuevo("button", { type: "button", onclick: () => verFoto(b, u, i, t) }, nuevo("img", { src: u, alt: "" }), t)); }));
+  $("#album").replaceChildren(...capturas.map((q, i) => { const { b, t } = q.b ? q : { b: q, t: i === capturas.length - 1 ? "¡Se rompió!" : `Golpe ${i + 1}` }, u = URL.createObjectURL(b); album.push(u); return nuevo("li", {}, nuevo("button", { type: "button", onclick: () => verFoto(b, u, i, t) }, nuevo("img", { loading: "lazy", src: u, alt: "" }), t)); }));
 }
 let direccionVideo = "";
 function ponerVideo(d) {

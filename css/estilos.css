@@ -39,6 +39,7 @@ body:not([data-modo="jugar"]) #marcador { display: none; }
 #fallas i.va { border-color: #ff6b57; background: linear-gradient(45deg, transparent 43%, #fff 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, #fff 43% 57%, transparent 57%), #d5281f; }
 .visto-teclado { position: absolute; left: 50%; top: 7.5rem; transform: translateX(-50%); background: var(--papel); padding: .5rem 1rem; border-radius: 8px; }
 .visto-teclado:not(:focus-visible), body:not([data-modo="jugar"]) .visto-teclado { opacity: 0; pointer-events: none; }
+.en-equipo .visto-teclado { top: 10rem; }
 #tira { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + .75rem); display: flex; justify-content: center; list-style: none; padding: 0 .5rem; pointer-events: none; }
 #tira li { flex: 0 1 48px; min-width: 0; margin: 0 -3px; padding: 3px 3px 9px; background: #fffaf0; rotate: -4deg; animation: caer .3s cubic-bezier(.3,1.6,.5,1) both; }
 #tira li:nth-child(even) { rotate: 5deg; }
@@ -148,7 +149,15 @@ body:not([data-modo="editar"]) #panel { transform: translateY(110%); visibility:
 #turno-listo { font: 400 1.6rem/1 Chicle, Rubik, sans-serif; } #turno-listo:disabled { opacity: .5; }
 #turno .ojo { color: #b3203a; font-weight: 700; } #turno .brinco { font-size: .85rem; opacity: .8; overflow-wrap: anywhere; }
 #turno-listo.es-nombre:disabled { opacity: 1; background: #cdbfa6; color: #75664e; box-shadow: none; }
-#turno-listo[data-cuenta] { position: relative; padding-right: 4.6rem !important; } #turno-listo[data-cuenta]::after { content: attr(data-cuenta); position: absolute; right: .8rem; top: 50%; width: 3.3rem; height: 3.3rem; margin-top: -1.65rem; border-radius: 50%; display: grid; place-content: center; background: var(--tinta); color: #ffc21a; font: 400 2.3rem/1 Chicle, Rubik, sans-serif; }
+#ruleta { --t: min(11.5rem, 25vh); position: relative; justify-self: center; display: grid; justify-items: center; gap: .3rem; padding-top: .5rem; }
+#ruleta::before { content: ""; position: absolute; top: 0; left: 50%; margin-left: -.8rem; z-index: 2; border: .8rem solid transparent; border-top: 1.35rem solid var(--rosa); border-bottom: 0; filter: drop-shadow(0 2px 0 var(--tinta)); }
+#disco { position: relative; width: var(--t); height: var(--t); border-radius: 50%; box-shadow: 0 0 0 5px var(--tinta), 0 0 0 8px #ffc21a; margin: 8px; }
+#disco span { position: absolute; inset: 0; padding-top: calc(var(--t) * .09); font: 400 calc(var(--t) * .17)/1 Chicle, Rubik, sans-serif; color: var(--tinta); }
+#salio { position: absolute; left: 50%; margin-left: calc(var(--t) * -.19); top: calc(.5rem + 8px + var(--t) * .31); width: calc(var(--t) * .38); height: calc(var(--t) * .38); border-radius: 50%; display: grid; place-content: center; background: var(--papel); box-shadow: 0 0 0 4px var(--tinta); font: 400 calc(var(--t) * .28)/1 Chicle, Rubik, sans-serif; color: var(--rosa); }
+#ruleta.ya #salio { background: var(--rosa); color: #fff; animation: salta .35s cubic-bezier(.3,1.6,.5,1); } @keyframes salta { from { transform: scale(.5); } }
+#salieron { font: 400 1.6rem/1 Chicle, Rubik, sans-serif; }
+#quedan { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 7rem); transform: translateX(-50%); display: flex; gap: .45rem; align-items: baseline; max-width: 94%; background: #ffc21a; color: var(--tinta); padding: .3rem .9rem; border-radius: 99px; font-weight: 600; pointer-events: none; } body:not([data-modo="jugar"]) #quedan { display: none; }
+#quedan span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; } #quedan b { white-space: nowrap; font: 400 1.3rem/1 Chicle, Rubik, sans-serif; }
 #turno-listo.es-nombre { order: 1; min-height: 92px; padding: .6rem .8rem; font-size: clamp(1.9rem, 9.5vw, 2.8rem); overflow-wrap: anywhere; } #turno:has(.es-nombre) #turno-cuerpo { order: 2; } #turno:has(.es-nombre) .enlace { order: 3; } #turno:has(.es-nombre) h2 { font-size: 1.7rem; } #turno:has(.es-nombre) #turno-cuerpo { display: grid; gap: .25rem; }
 .en-equipo[data-modo="jugar"] #volver { visibility: hidden; }
 #lista-jugadores { list-style: none; padding: 0 !important; margin-bottom: .7rem; } #lista-jugadores li { display: flex; gap: .4rem; } #lista-jugadores [hidden] { display: none; }

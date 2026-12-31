@@ -1,7 +1,7 @@
 // Arma el video: repite el juego golpe por golpe, enseña las capturas y cierra con el año nuevo y la dirección.
 import { limitar, suave, rebote, lienzo } from "./base.js";
-import { Escena, REVIENTA, letrero, ANCHO_ESC as W, ALTO_ESC as H } from "./escena.js?v=16";
-import { pedirPista, HZ } from "./sonido.js?v=16";
+import { Escena, REVIENTA, letrero, ANCHO_ESC as W, ALTO_ESC as H } from "./escena.js?v=17";
+import { pedirPista, HZ } from "./sonido.js?v=17";
 
 const CREDITO = "Creado por Creativedition y Navi";
 const CPS = 30;
@@ -112,6 +112,7 @@ async function grabando(guion, audio, avisar, cancelado) {
 
 export async function hacerVideo(todo, avisar = () => {}, cancelado = () => false) {
   const datos = { ...todo, ...escoger(todo.golpes, todo.fotos) };
+  datos.fotos = [...datos.fotos]; for (const [i, f] of datos.fotos.entries()) if (f instanceof Blob) { try { datos.fotos[i] = fotoChica(await createImageBitmap(f)); } catch { datos.fotos[i] = null; } }
   const T = tiempos(datos.golpes.length, datos.nombre), audio = await pedirPista("video", T.dur, T.golpes, T.nuevo, datos.cancion, datos.extra, datos.golpes.map((g) => !!g.falla));
   try { return await porCuadros(new Guion(datos), audio, avisar, cancelado); }
   catch (e) { if (cancelado()) throw e; console.warn("cuadro por cuadro no se pudo:", e); return grabando(new Guion(datos), audio, avisar, cancelado); }

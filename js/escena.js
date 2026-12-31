@@ -1,8 +1,8 @@
 // La fiesta: patio, piñata colgada, palazos, dulces y cohetes. Todo en un escenario de 720 × 1280.
 // Con el mismo diseño, la misma semilla y los mismos golpes sale siempre igual; por eso el video repite el juego.
 import { TAU, azar, lienzo, mezclar, limitar, suave, rebote, claro, oscuro, alfa, variar } from "./base.js";
-import { coloresDe, poner } from "./pinata.js?v=16";
-import { hacerPiezas } from "./figuras.js?v=16";
+import { coloresDe, poner } from "./pinata.js?v=17";
+import { hacerPiezas } from "./figuras.js?v=17";
 
 export const ANCHO_ESC = 720, ALTO_ESC = 1280;
 const CUERDA_X = 360, CUERDA_Y = -170, LARGO = 720, PISO = 1090;
@@ -108,7 +108,7 @@ export class Escena {
   constructor(diseno, { semilla = 1, piezas, fondo, esc } = {}) {
     dulces ||= hacerDulces();
     this.usar(diseno, piezas, fondo, esc);
-    this.semilla = semilla; this.t = 0; this.sobra = 0;
+    this.semilla = semilla; this.t = 0; this.sobra = 0; this.ritmo = 1; // menos de 1: aguanta partidas largas sin quedarse pelona
     this.reiniciar();
   }
   usar(diseno, piezas, fondo, esc) {
@@ -145,14 +145,14 @@ export class Escena {
   // Decide qué se rompe con este golpe (se guarda para poder repetirlo en el video).
   planearGolpe(x, y, ultimo) {
     const [lx, ly] = this.aLocal(x, y), r = azar((this.semilla * 31 + this.golpes * 977 + 5) >>> 0), P = this.p, lejos = (a, b) => Math.hypot(a - lx, b - ly);
-    const g = { x, y, lado: lx < 0 ? 1 : -1, ultimo: !!ultimo, semilla: r.entero(1, 1e9), caen: [], aflojan: [], cuerpo: 0, cuerpoCae: -1 };
+    const g = { x, y, lado: lx < 0 ? 1 : -1, ultimo: !!ultimo, semilla: r.entero(1, 1e9), caen: [], aflojan: [], cuerpo: 0, cuerpoCae: -1 }, k = this.ritmo, pasa = () => k >= 1 || r() < k; if (k < 1) g.crece = 1 + 0.13 * k;
     const puestas = P.partes.map((q, i) => ({ i, d: lejos(q.x + Math.cos(q.a) * q.cm, q.y + Math.sin(q.a) * q.cm) })).filter((q) => this.partes[q.i].puesto).sort((a, b) => a.d - b.d);
     let libres = puestas.length - P.minimo;
-    for (const q of puestas.slice(0, P.porGolpe || 1)) { if (libres <= 0) break; if (this.partes[q.i].flojo || r() < 0.62) { g.caen.push(q.i); libres--; } else g.aflojan.push(q.i); }
+    for (const q of puestas.slice(0, P.porGolpe || 1)) { if (libres <= 0) break; if (!pasa()) continue; if (this.partes[q.i].flojo || r() < 0.62) { g.caen.push(q.i); libres--; } else g.aflojan.push(q.i); }
     const vivos = P.cuerpos.map((q, i) => ({ q, i, d: lejos(q.x, q.y) })).filter((c) => this.cuerpos[c.i].puesto).sort((a, b) => a.d - b.d), c = vivos[0], ya = this.cuerpos[c.i].hoyos; g.cuerpo = c.i;
-    if (c.q.cae && ya.length >= 1 && vivos.length > P.minCuerpos && r() < 0.75) g.cuerpoCae = c.i;
+    if (c.q.cae && ya.length >= 1 && vivos.length > P.minCuerpos && r() < 0.75 && pasa()) g.cuerpoCae = c.i;
     const sitio = c.q.puntos.map(([a, b]) => ({ a, b, d: lejos(c.q.x + a, c.q.y + b) * r.entre(0.75, 1.25) + ya.reduce((t, h) => t + Math.max(0, 90 - Math.hypot(h.x - a, h.y - b)) * 4, 0) })).sort((a, b) => a.d - b.d)[0];
-    g.hoyo = { x: sitio.a + r.entre(-8, 8), y: sitio.b + r.entre(-8, 8), r: r.entre(24, 36), s: r.entero(1, 1e9) };
+    g.hoyo = { x: sitio.a + r.entre(-8, 8), y: sitio.b + r.entre(-8, 8), r: k < 1 && r() > k * 1.2 ? r.entre(7, 11) : r.entre(24, 36) * (k < 1 ? 0.85 : 1), s: r.entero(1, 1e9) };
     return g;
   }
 
@@ -164,7 +164,7 @@ export class Escena {
     this.imp = 0; this.golpeLado = g.lado; this.pausa = g.ultimo ? REVIENTA : 0.085; this.fotoEn = g.ultimo ? REVIENTA + 0.13 : 0.1; this.lineas = r.entero(1, 1e6);
     this.grito = g.ultimo ? "" : GRITOS[(this.semilla + this.golpes * 3) % GRITOS.length];
     if (g.ultimo) { ec.hoyos.push({ ...g.hoyo }); this.danar(g.cuerpo); this.ultimo = { r, c, mundo }; return; }
-    ec.hoyos.forEach((h) => (h.r = Math.max(h.r, Math.min(64, h.r * 1.13)))); ec.hoyos.push({ ...g.hoyo }); this.danar(g.cuerpo);
+    ec.hoyos.forEach((h) => (h.r = Math.max(h.r, Math.min(64, h.r * (g.crece || 1.13))))); ec.hoyos.push({ ...g.hoyo }); this.danar(g.cuerpo);
     if (qc.cae) { ec.m = limitar(ec.m + g.lado * r.entre(0.1, 0.22), -0.4, 0.4); this.cuerpos.forEach((q) => (q.v += g.lado * r.entre(0.6, 2.4))); }
     const [hx, hy] = mundo(qc.x + g.hoyo.x, qc.y + g.hoyo.y);
     this.tirarPapel(r, 30, hx, hy, 420); this.tirarPapel(r, 16, g.x, g.y, 340);
