@@ -265,11 +265,11 @@ function cantar(p, t, q, c, a, m, l) {
   else { campana(p, t, m + 12, 0.17, -0.2); trompeta(p, t, m, d, 0.11, 0.25); if (l >= 1) trompeta(p, t, s, d, 0.05, -0.3); }
 }
 // Toca un tramo desde t (si tiene alza, el alza suena primero) y lo repite hasta "hasta".
-function tramo(p, t, c, x, hasta) {
+function tramo(p, t, c, x, hasta, desde = -9) {
   const { notas, largo } = leerMel(x.mel), q = x.q, ini = t + x.alza * q, vuelta = x.acordes.length * c.n;
   const acordeEn = (b) => { const k = Math.floor(b / c.n), ac = x.acordes[((k % x.acordes.length) + x.acordes.length) % x.acordes.length]; return Array.isArray(ac[0]) ? ac[b - k * c.n < c.n / 2 ? 0 : 1] : ac; };
-  for (let k = 0; ini + k * c.n * q < hasta - 1e-6; k++) acompanar(p, ini + k * c.n * q, q, c, x.acordes[k % x.acordes.length]);
-  for (let v = 0; ini + v * vuelta * q < hasta; v++) for (const [b, m, l] of notas) { const u = t + (b + v * vuelta) * q; if (u < hasta - 1e-6) cantar(p, u, q, c, acordeEn(b - x.alza), m, l); }
+  for (let k = 0; ini + k * c.n * q < hasta - 1e-6; k++) if (ini + k * c.n * q >= desde - 1e-6) acompanar(p, ini + k * c.n * q, q, c, x.acordes[k % x.acordes.length]);
+  for (let v = 0; ini + v * vuelta * q < hasta; v++) for (const [b, m, l] of notas) { const u = t + (b + v * vuelta) * q; if (u < hasta - 1e-6 && u >= desde - 1e-6) cantar(p, u, q, c, acordeEn(b - x.alza), m, l); }
   return largo;
 }
 // Frase final: el último acorde cae justo en "f" y luego ¡tan, tan!
@@ -308,11 +308,23 @@ const EFECTOS = {
   romper: () => { const p = new Pista(6.4); romper(p, 0, 555); chifladores(p, 0); return cerrar(p); },
   campanadas: () => { const p = new Pista(7.6); campanadas(p, 1); return cerrar(p); },
 };
-// Lo que suena al romperla y al escoger la canción: un pedacito y su final.
-function fiesta(id) {
-  const c = cancionDe(id); let p;
-  if (c.id === "navidad") { p = new Pista(8); deseo(p, 0.32, 0.28); }
-  else { const x = c.fin, fin = leerMel(x.mel), dura = (fin.largo - fin.notas[fin.notas.length - 1][2]) * x.q, comp = c.n * c.q, k = comp > 1.8 ? 2 : 4, corte = 0.05 + c.alza * c.q + k * comp, f = corte + dura - x.alza * x.q; p = new Pista(f + 2); tramo(p, 0.05, c, c, corte - x.alza * x.q); cerrarCancion(p, f, c); }
+// Lo que suena al romperla y al escoger la canción: la melodía completa y su final.
+// Va en pedazos de pocos segundos que se tocan pegados: así empieza luego y el celular no se atora.
+const LARGO = 13, COLA = 3; // segundos: lo menos que dura la melodía antes del final, y lo que sigue sonando cada pedazo
+export function planFiesta(id) {
+  const c = cancionDe(id), navidad = c.id === "navidad", x = c.fin; let ini, fin, total;
+  if (navidad) { ini = 16.05; total = ini + 7.7; }
+  else { const m = leerMel(x.mel), vuelta = c.acordes.length * c.n * c.q; ini = 0.05 + c.alza * c.q + Math.ceil(LARGO / vuelta) * vuelta - x.alza * x.q; fin = ini + (m.largo - m.notas[m.notas.length - 1][2]) * x.q; total = fin + 2; }
+  const cortes = [0]; for (let t = 5; t < ini - 3; t += 8) cortes.push(t);
+  return { total, partes: [...cortes.map((t, i) => ({ de: t, a: cortes[i + 1] ?? ini })), { de: ini, a: total, fin: fin - ini, cierra: true }] };
+}
+function fiesta(id, i) {
+  const c = cancionDe(id), navidad = c.id === "navidad", { total, partes } = planFiesta(id);
+  if (i === undefined) { const p = new Pista(total + COLA); partes.forEach((q, k) => fiesta(id, k).forEach((x, l) => { const y = l ? p.d : p.i, o = Math.round(q.de * HZ); for (let j = 0; j < x.length && o + j < p.n; j++) y[o + j] += x[j]; })); return [p.i, p.d]; }
+  const { de, a, fin, cierra } = partes[i], p = new Pista(a - de + (cierra ? 0 : COLA));
+  if (cierra) { if (navidad) deseo(p, 0.32, 0.28); else cerrarCancion(p, fin, c); }
+  else if (navidad) { for (let k = 0; k < 16; k++) if (k + 0.05 >= de && k + 0.05 < a) jingle(p, k + 0.05 - de, k); }
+  else tramo(p, 0.05 - de, c, c, a - de, 0);
   return cerrar(p);
 }
 const HACER = { video: pistaVideo, efecto: (k) => EFECTOS[k](), fiesta };
@@ -323,7 +335,7 @@ let obrero, turno = 0; const pendientes = new Map();
 export function pedirPista(tipo, ...args) {
   if (obrero === undefined) {
     try {
-      obrero = new Worker(new URL("./sonido-obrero.js?v=9", import.meta.url), { type: "module" });
+      obrero = new Worker(new URL("./sonido-obrero.js?v=10", import.meta.url), { type: "module" });
       obrero.onmessage = ({ data }) => { pendientes.get(data.n)?.ok(data.pista); pendientes.delete(data.n); };
       obrero.onerror = () => { obrero = null; for (const q of pendientes.values()) q.ok(fabricar(q.tipo, q.args)); pendientes.clear(); };
     } catch { obrero = null; }
@@ -332,19 +344,29 @@ export function pedirPista(tipo, ...args) {
   return new Promise((ok) => { const n = ++turno; pendientes.set(n, { ok, tipo, args }); obrero.postMessage({ n, tipo, args }); });
 }
 
+const dormir = (ms) => new Promise((ok) => setTimeout(ok, ms));
 export class Sonido {
-  constructor(prendido) { this.prendido = prendido; this.pistas = {}; this.pedidas = {}; this.vez = 0; }
+  constructor(prendido) { this.prendido = prendido; this.pistas = {}; this.pedidas = {}; this.vez = 0; this.sonando = []; this.ultimas = []; }
   // Los celulares solo dejan sonar después de que la persona toca la pantalla.
   despertar() {
     if (!this.prendido) return;
     try {
-      this.ctx ||= new (window.AudioContext || window.webkitAudioContext)();
+      if (!this.ctx || this.ctx.state === "closed") this.ctx = new (window.AudioContext || window.webkitAudioContext)();
       if (this.ctx.state !== "running") this.ctx.resume().catch(() => {});
     } catch { this.prendido = false; }
   }
-  preparar(cancion) { for (const k of ["silbo", "golpe1", "golpe2", "golpe3", "romper", "fiesta:" + cancion]) this.traer(k); }
-  traer(k) { const [t, id] = k.split(":"); return (this.pedidas[k] ||= pedirPista(id ? t : "efecto", id || t).then((p) => (this.pistas[k] = p))); }
-  buffer(k) { const p = this.pistas[k]; if (p.length) { const [i, d] = p, b = this.ctx.createBuffer(2, i.length, HZ); b.copyToChannel(i, 0); b.copyToChannel(d, 1); this.pistas[k] = b; } return this.pistas[k]; }
+  // Al volver de otra app, la bocina a veces se queda dormida: si su reloj no avanza, se abre otra.
+  async vivo() {
+    for (let v = 0; v < 2; v++) {
+      const c = this.ctx, t = c.currentTime; if (c.state !== "running") c.resume().catch(() => {});
+      for (let i = 0; i < 25; i++) { await dormir(i ? 30 : 12); if (c.state === "running" && c.currentTime > t) return; if (c !== this.ctx) return; }
+      if (v) return; this.ctx = null; c.close?.().catch(() => {}); this.despertar(); if (!this.ctx) return;
+    }
+  }
+  preparar(cancion) { for (const k of ["silbo", "golpe1", "golpe2", "golpe3", "romper", `fiesta:${cancion}:0`]) this.traer(k); }
+  traer(k) { const [t, id, i] = k.split(":"); return (this.pedidas[k] ||= (id ? pedirPista(t, id, +i) : pedirPista("efecto", t)).then((p) => (this.pistas[k] = p))); }
+  // Ojo: lo ya convertido también tiene "length"; hay que preguntar si es arreglo o, a la segunda vez, truena y no suena.
+  buffer(k) { const p = this.pistas[k]; if (Array.isArray(p)) { const [i, d] = p, b = this.ctx.createBuffer(2, i.length, HZ); b.copyToChannel(i, 0); b.copyToChannel(d, 1); this.pistas[k] = b; } return this.pistas[k]; }
   sonar(k, cuando) { const s = this.ctx.createBufferSource(); s.buffer = this.buffer(k); s.connect(this.ctx.destination); s.start(Math.max(cuando, this.ctx.currentTime)); return s; }
   tocar(k, espera = 0) {
     if (!this.prendido || !this.ctx) return;
@@ -352,9 +374,20 @@ export class Sonido {
     if (this.pistas[k]) ya(); else this.traer(k).then(ya);
   }
   // Música: solo una a la vez. alAcabar avisa cuando termina o se calla.
-  musica(cancion, alAcabar = () => {}) {
-    this.callar(); if (!this.prendido || !this.ctx) return; const vez = this.vez, k = "fiesta:" + cancion; this.alAcabar = alAcabar;
-    this.traer(k).then(() => { if (vez !== this.vez) return; try { this.sonando = this.sonar(k, 0); this.sonando.onended = () => { if (vez === this.vez) this.callar(); }; } catch (e) { console.warn("sonido", e); } });
+  async musica(cancion, alAcabar = () => {}) {
+    this.callar(); if (!this.prendido || !this.ctx) return; const vez = this.vez, { partes } = planFiesta(cancion), clave = (i) => `fiesta:${cancion}:${i}`; this.alAcabar = alAcabar;
+    this.ultimas = [cancion, ...this.ultimas.filter((c) => c !== cancion)].slice(0, 3); // en memoria, solo las tres últimas
+    for (const t of [this.pistas, this.pedidas]) for (const k of Object.keys(t)) if (k.startsWith("fiesta:") && !this.ultimas.includes(k.split(":")[1])) delete t[k];
+    try {
+      await this.traer(clave(0)); if (vez !== this.vez) return; await this.vivo(); if (vez !== this.vez) return;
+      let inicio = this.ctx.currentTime + 0.05;
+      for (let i = 0; i < partes.length; i++) {
+        await this.traer(clave(i)); if (vez !== this.vez) return;
+        inicio = Math.max(inicio, this.ctx.currentTime + 0.02 - partes[i].de); // si el celular va lento, se espera en vez de encimarse
+        const s = this.sonar(clave(i), inicio + partes[i].de); this.sonando.push(s);
+        if (i === partes.length - 1) s.onended = () => { if (vez === this.vez) this.callar(); };
+      }
+    } catch (e) { console.warn("sonido", e); if (vez === this.vez) this.callar(); }
   }
-  callar() { this.vez++; try { this.sonando?.stop(); } catch {} this.sonando = null; const f = this.alAcabar; this.alAcabar = null; f?.(); }
+  callar() { this.vez++; for (const s of this.sonando) { s.onended = null; try { s.stop(); } catch {} } this.sonando = []; const f = this.alAcabar; this.alAcabar = null; f?.(); }
 }

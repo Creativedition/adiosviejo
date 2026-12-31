@@ -1,12 +1,12 @@
 // Pantallas: decorar → pegarle → video para compartir.
 import { lienzo, limitar, mezclar, azar, claro, oscuro, luz } from "./base.js";
 import { VIEJO, NUEVO, ABIERTA, ABRE } from "./anio.js";
-import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=9";
-import { hacerPiezas, muestraFigura } from "./figuras.js?v=9";
-import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=9";
-import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=9";
-import { Sonido, CANCIONES } from "./sonido.js?v=9";
-import { hacerVideo, fotoChica } from "./video.js?v=9";
+import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=10";
+import { hacerPiezas, muestraFigura } from "./figuras.js?v=10";
+import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=10";
+import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=10";
+import { Sonido, CANCIONES } from "./sonido.js?v=10";
+import { hacerVideo, fotoChica } from "./video.js?v=10";
 import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js";
 
 const $ = (s) => document.querySelector(s), nuevo = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
@@ -118,8 +118,8 @@ async function pintarMuestras() {
 }
 let oyendo = null;
 function elegirCancion(id) {
-  const parar = oyendo === id; cancion = id; guardar("cancion", id); oyendo = null; sonido.despertar();
-  if (parar) sonido.callar(); else if (!sonido.prendido) recado("Quedó elegida. Prende el sonido para oírla."); else { sonido.musica(id, () => { if (oyendo === id) { oyendo = null; pintarPanel(); } }); oyendo = id; }
+  cancion = id; guardar("cancion", id); oyendo = null; sonido.despertar(); // tocarla siempre la pone desde el principio; para callarla está el botón de parar
+  if (!sonido.prendido) recado("Quedó elegida. Prende el sonido para oírla."); else { sonido.musica(id, () => { if (oyendo === id) { oyendo = null; pintarPanel(); } }); oyendo = id; }
   pintarPanel();
 }
 function pintarPanel() {
@@ -135,7 +135,7 @@ function pintarPanel() {
   document.querySelectorAll("[data-cuantos]").forEach((b) => verdad(b, +b.dataset.cuantos === diseno.cantidad)); $("#solo-picos").hidden = !conPicos();
   for (const [caja, k] of [["#figuras", "figura"], ["#estilos-pico", "estiloPico"], ["#estilos-numero", "estiloNumero"]]) for (const b of $(caja).children) verdad(b, b.dataset.id === diseno[k]);
   document.querySelectorAll("[data-grupo]").forEach((b) => verdad(b, b.dataset.grupo === grupo));
-  document.querySelectorAll("[data-cancion]").forEach((b) => { b.hidden = b.dataset.de !== grupo && b.dataset.cancion !== "dale"; verdad(b, b.dataset.cancion === cancion); b.classList.toggle("sonando", b.dataset.cancion === oyendo); });
+  document.querySelectorAll("[data-cancion]").forEach((b) => { b.hidden = b.dataset.de !== grupo && b.dataset.cancion !== "dale"; verdad(b, b.dataset.cancion === cancion); b.classList.toggle("sonando", b.dataset.cancion === oyendo); }); $("#parar").hidden = !oyendo;
   pintarMuestras();
 }
 function sorpresa() {
@@ -229,9 +229,27 @@ const verUltimo = async () => { const [v, c] = [await leerArchivo("video"), awai
 document.querySelectorAll("[data-ultimo]").forEach((b) => { b.onclick = verUltimo; });
 const pintarSonido = () => $("#sonido").setAttribute("aria-pressed", sonido.prendido); $("#sonido").onclick = () => { sonido.prendido = !sonido.prendido; guardar("sonido", sonido.prendido); pintarSonido(); if (sonido.prendido) { sonido.despertar(); sonido.tocar("golpe1"); } else sonido.callar(); }; pintarSonido();
 tela.addEventListener("pointerdown", (e) => { if (modo === "jugar") { e.preventDefault(); pegar(...aEscenario(e)); } else if (modo === "editar" && !quieto && escena) { const [x] = aEscenario(e); escena.om += x < 360 ? 0.3 : -0.3; escena.gv += x < 360 ? 1.4 : -1.4; } });
+$("#parar").onclick = () => sonido.callar(); document.addEventListener("visibilitychange", () => { if (document.hidden) sonido.callar(); });
 $("#pegar").onclick = () => { const c = escena.centro(); pegar(c.x + alAzar(-150, 150), c.y + alAzar(-120, 130)); };
 addEventListener("resize", medir); new ResizeObserver(medir).observe($("#foro"));
 if (!PALETAS.some(esTema)) parte = ["bola"];
 if (!ABIERTA) { document.body.dataset.cerrada = ""; $("#vuelve").textContent = `La piñata ya se guardó. Vuelve el ${ABRE.dia} de ${["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][ABRE.mes - 1]} para romper el ${VIEJO} y recibir el ${NUEVO}.`; }
+
+// ——— Ajustes: la versión sale de la dirección con que index.html pidió este archivo, así siempre es la que está corriendo ———
+const VERSION = +new URL(import.meta.url).searchParams.get("v");
+async function verAjustes() {
+  const d = $("#ajustes"), nota = $("#hay-nueva"), b = $("#actualizar"); $("#version").textContent = `Versión ${VERSION}`; nota.textContent = "Revisando si hay una más nueva…"; b.hidden = true; if (!d.open) d.showModal();
+  try {
+    if (navigator.onLine === false) throw 0; const r = await fetch("./index.html", { cache: "no-store" }), ultima = +/app\.js\?v=(\d+)/.exec(await r.text())[1];
+    b.hidden = ultima <= VERSION; nota.textContent = b.hidden ? "Tienes la más nueva." : `Ya salió la versión ${ultima}. Tu piñata, tu nombre y tu video se quedan guardados.`;
+  } catch { nota.textContent = "No pude revisar si hay una más nueva. Checa tu internet."; }
+}
+async function actualizar() {
+  $("#actualizar").disabled = true; $("#hay-nueva").textContent = "Actualizando…";
+  try { await (await navigator.serviceWorker?.getRegistration())?.update(); } catch {} // solo cambia el programa: no se borra nada guardado
+  try { await fetch("./", { cache: "reload" }); } catch {} location.reload();
+}
+document.querySelectorAll("[data-ajustes]").forEach((b) => { b.onclick = verAjustes; }); $("#actualizar").onclick = actualizar; $("#ajustes-cerrar").onclick = () => $("#ajustes").close(); $("#ajustes").onclick = (e) => { if (e.target === $("#ajustes")) $("#ajustes").close(); };
+
 armarPanel(); medir(); rehacer(); pintarPanel(); revisarUltimo(); requestAnimationFrame(cuadro); setTimeout(() => sonido.preparar(cancion), 600);
 document.fonts?.load("60px Chicle").catch(() => {});

@@ -1,3 +1,3 @@
 // Hace las cuentas del sonido fuera de la pantalla principal.
-import { fabricar } from "./sonido.js?v=9";
+import { fabricar } from "./sonido.js?v=10";
 onmessage = ({ data: { n, tipo, args } }) => { const pista = fabricar(tipo, args); postMessage({ n, pista }, pista.map((c) => c.buffer)); };

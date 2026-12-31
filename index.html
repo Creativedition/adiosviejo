@@ -9,13 +9,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Adiós año viejo">
 <meta property="og:description" content="Decora tu piñata, rómpela a palazos y comparte tu video de feliz año nuevo.">
-<meta property="og:image" content="https://creativedition.github.io/adiosviejo/vista.jpg?v=9">
+<meta property="og:image" content="https://creativedition.github.io/adiosviejo/vista.jpg?v=10">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icono-192.png?v=9"><link rel="apple-touch-icon" href="icono-192.png?v=9">
+<link rel="icon" href="icono-192.png?v=10"><link rel="apple-touch-icon" href="icono-192.png?v=10">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fuentes/chicle.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estilos.css?v=9">
+<link rel="stylesheet" href="css/estilos.css?v=10">
 <script type="importmap">{"imports":{"mediabunny":"./vendor/mediabunny.min.js"}}</script>
 </head>
 <body data-modo="editar">
@@ -25,6 +25,8 @@
   <symbol id="i-volver" viewBox="0 0 24 24"><path d="m14 5-7 7 7 7" fill="none"/></symbol>
   <symbol id="i-compartir" viewBox="0 0 24 24"><path d="M12 15V3m0 0L8 7m4-4 4 4M6 11H5v9h14v-9h-1" fill="none"/></symbol>
   <symbol id="i-bajar" viewBox="0 0 24 24"><path d="M12 4v11m0 0 4.5-4.5M12 15l-4.5-4.5M5 20h14" fill="none"/></symbol>
+  <symbol id="i-parar" viewBox="0 0 24 24"><path d="M7 7h10v10H7Z"/></symbol>
+  <symbol id="i-ajustes" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9M13 7a3 3 0 1 0 6 0 3 3 0 1 0-6 0M5 17a3 3 0 1 0 6 0 3 3 0 1 0-6 0" fill="none"/></symbol>
   <symbol id="i-cerrar" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18" fill="none"/></symbol>
 </svg>
 
@@ -36,6 +38,7 @@
       <h1>Adiós año viejo</h1>
       <button class="redondo" id="sonido" aria-label="Sonido" aria-pressed="true"><svg><use href="#i-sonido"/></svg></button>
     </header>
+    <button class="redondo" id="parar" aria-label="Parar la música" hidden><svg><use href="#i-parar"/></svg></button>
     <p id="pista" role="status"></p>
     <button id="pegar" class="visto-teclado">Pegarle a la piñata</button>
     <ol id="tira" aria-label="Capturas de cada golpe"></ol>
@@ -75,14 +78,14 @@
       <button id="sorpresa" class="suave" aria-label="Decorarla al azar"><svg><use href="#i-dado"/></svg></button>
       <button id="romper" class="fuerte">¡A romperla!</button>
     </div>
-    <div class="enlaces"><button class="enlace" data-ultimo hidden>Ver mi último video</button><button class="enlace" data-instalar hidden>Instalar la app</button></div>
+    <div class="enlaces"><button class="enlace" data-ultimo hidden>Mi último video</button><button class="enlace" data-instalar hidden>Instalar la app</button><button class="enlace" data-ajustes><svg><use href="#i-ajustes"/></svg>Ajustes</button></div>
   </section>
 
   <section id="cerrada" aria-label="Piñata guardada">
     <div class="flecos" aria-hidden="true"></div>
     <h2>¡Gracias por romperla!</h2>
     <p id="vuelve"></p>
-    <div class="botones"><button class="fuerte" data-ultimo hidden>Ver mi último video</button><button class="suave" data-instalar hidden>Instalar la app</button></div>
+    <div class="botones"><button class="fuerte" data-ultimo hidden>Ver mi último video</button><button class="suave" data-instalar hidden>Instalar la app</button><button class="suave" data-ajustes>Ajustes</button></div>
   </section>
 
   <section id="final" aria-label="Tu video" hidden>
@@ -103,11 +106,12 @@
   </section>
 
   <dialog id="foto"><img alt=""><div class="botones"><button id="foto-compartir" class="fuerte">Compartir foto</button><button id="foto-bajar" class="suave">Descargar</button><button id="foto-cerrar" class="suave">Cerrar</button></div></dialog>
+  <dialog id="ajustes" class="inst" aria-labelledby="ajustes-t"><h2 id="ajustes-t">Ajustes</h2><p><b id="version"></b></p><p id="hay-nueva" class="inst-nota" role="status"></p><p class="inst-nota">Creado por Creativedition y Navi</p><div class="inst-acc"><button id="actualizar" class="fuerte" hidden>Actualizar</button><button id="ajustes-cerrar" class="suave">Cerrar</button></div></dialog>
   <div id="recado" role="status"></div>
 </main>
 <noscript>Para romper la piñata hay que tener JavaScript encendido.</noscript>
 <script>window.INSTALAR = { nombre: "Adiós año viejo", icono: "Año viejo" };</script>
-<script defer src="js/instalar.js?v=9"></script>
-<script type="module" src="js/app.js?v=9"></script>
+<script defer src="js/instalar.js?v=10"></script>
+<script type="module" src="js/app.js?v=10"></script>
 </body>
 </html>
