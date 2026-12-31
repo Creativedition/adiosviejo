@@ -198,4 +198,5 @@ body:not([data-modo="editar"]) #panel { transform: translateY(110%); visibility:
   body:not([data-modo="editar"]) #panel { transform: none; visibility: visible; pointer-events: none; } [data-modo="jugar"] #panel { opacity: .45; }
   @keyframes subir { from { opacity: 0; } }
 }
+@media (max-height: 700px) { #ruleta { --t: min(11.5rem, 22vh); } #turno-listo.es-nombre { min-height: 68px; padding: .3rem .8rem; } #turno:has(.es-nombre) { gap: .35rem; padding-top: .8rem; } #turno { bottom: calc(env(safe-area-inset-bottom) + 5.4rem); max-height: calc(100% - 12.6rem); } }
 @media (prefers-reduced-motion: reduce) { *, ::before, ::after { animation-duration: .01ms !important; transition-duration: .01ms !important; } }

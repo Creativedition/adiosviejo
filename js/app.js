@@ -1,12 +1,12 @@
 // Pantallas: decorar → pegarle → video para compartir.
 import { lienzo, limitar, mezclar, azar, claro, oscuro, luz } from "./base.js";
 import { VIEJO, NUEVO, ABIERTA, ABRE } from "./anio.js";
-import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=17";
-import { hacerPiezas, muestraFigura } from "./figuras.js?v=17";
-import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=17";
-import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=17";
-import { Sonido, CANCIONES } from "./sonido.js?v=17";
-import { hacerVideo, fotoChica, rotulo } from "./video.js?v=17";
+import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=18";
+import { hacerPiezas, muestraFigura } from "./figuras.js?v=18";
+import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=18";
+import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=18";
+import { Sonido, CANCIONES } from "./sonido.js?v=18";
+import { hacerVideo, fotoChica, rotulo } from "./video.js?v=18";
 import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js";
 
 const $ = (s) => document.querySelector(s), nuevo = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
@@ -238,7 +238,7 @@ function tarjeta(este, titulo, cuerpo, boton, alTocar, es = false) {
 function verOrden(este) { tarjeta(este, "El orden salió así", [nuevo("ol", {}, ...este.equipo.map((n) => nuevo("li", { textContent: n }))), nuevo("p", { textContent: "La ruleta te da de 1 a 4 palazos por turno. Con 2 fallos, pierdes 1 turno." })], "Empezar", () => verTurno(este)); }
 function verTurno(este) {
   const quien = este.equipo[este.turno], sigue = este.equipo[proximo(este).i], b = este.brincados; pista("");
-  tarjeta(este, "Le toca a", [nuevo("p", { textContent: "Cuando pare la ruleta, toca tu nombre." }), ...(este.fallos[este.turno] ? [nuevo("p", { className: "ojo", textContent: "¡Cuidado! Otro fallo y pierdes 1 turno." })] : []), nuevo("p", { className: "sigue", textContent: sigue === quien ? "Después te toca otra vez" : `Después sigue ${sigue}` }), ...(b.length ? [nuevo("p", { className: "brinco", textContent: `${b.length > 1 ? b.slice(0, -1).join(", ") + " y " + b.at(-1) + " pierden" : b[0] + " pierde"} este turno` })] : [])], quien, (n) => {
+  tarjeta(este, "Le toca a", [...(este.golpes.length < este.equipo.length ? [nuevo("p", { textContent: "Cuando pare la ruleta, toca tu nombre." })] : []), ...(este.fallos[este.turno] ? [nuevo("p", { className: "ojo", textContent: "¡Cuidado! Otro fallo y pierdes 1 turno." })] : []), nuevo("p", { className: "sigue", textContent: sigue === quien ? "Después te toca otra vez" : `Después sigue ${sigue}` }), ...(b.length ? [nuevo("p", { className: "brinco", textContent: `${b.length > 1 ? b.slice(0, -1).join(", ") + " y " + b.at(-1) + " pierden" : b[0] + " pierde"} este turno` })] : [])], quien, (n) => {
     $("#turno").hidden = true; este.quedan = n; pintarMarcador(); este.desde = performance.now() + 600; este.esperando = false; pista(`¡Dale, ${quien}!\nTienes ${palazos(n)}`, 1.8); $("#pegar").focus({ preventScroll: true });
   }, true);
 }

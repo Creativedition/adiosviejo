@@ -540,7 +540,7 @@ let obrero, turno = 0; const pendientes = new Map();
 export function pedirPista(tipo, ...args) {
   if (obrero === undefined) {
     try {
-      obrero = new Worker(new URL("./sonido-obrero.js?v=17", import.meta.url), { type: "module" });
+      obrero = new Worker(new URL("./sonido-obrero.js?v=18", import.meta.url), { type: "module" });
       obrero.onmessage = ({ data }) => { pendientes.get(data.n)?.ok(data.pista); pendientes.delete(data.n); };
       obrero.onerror = () => { obrero = null; for (const q of pendientes.values()) q.ok(fabricar(q.tipo, q.args)); pendientes.clear(); };
     } catch { obrero = null; }
