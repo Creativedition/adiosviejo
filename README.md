@@ -1,6 +1,6 @@
 # Adiós año viejo
 
-Página web para decorar una piñata del año viejo, romperla a palazos (entre 5 y 12, al azar; casi siempre entre 5 y 9; a la cuarta falla se acaba la partida) y compartir un video corto de feliz año nuevo. Creado por Creativedition y Navi.
+Página web para decorar una piñata del año viejo, romperla a palazos (entre 5 y 12, al azar; casi siempre entre 5 y 9; a la cuarta falla se acaba la partida) y compartir un video corto de feliz año nuevo. También hay piñata compartida: de 3 a 10 personas se pasan un solo celular y cada quien da un palazo. Creado por Creativedition y Navi.
 
 - No pide registro ni tiene servidor: el diseño, las capturas y el último video se guardan en el celular de cada quien.
 - Es una página sin paso de compilación: basta con servir esta carpeta, en la raíz o en cualquier ruta.

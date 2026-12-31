@@ -1,12 +1,12 @@
 // Pantallas: decorar → pegarle → video para compartir.
 import { lienzo, limitar, mezclar, azar, claro, oscuro, luz } from "./base.js";
 import { VIEJO, NUEVO, ABIERTA, ABRE } from "./anio.js";
-import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=13";
-import { hacerPiezas, muestraFigura } from "./figuras.js?v=13";
-import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=13";
-import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=13";
-import { Sonido, CANCIONES } from "./sonido.js?v=13";
-import { hacerVideo, fotoChica, rotulo } from "./video.js?v=13";
+import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=14";
+import { hacerPiezas, muestraFigura } from "./figuras.js?v=14";
+import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=14";
+import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=14";
+import { Sonido, CANCIONES } from "./sonido.js?v=14";
+import { hacerVideo, fotoChica, rotulo } from "./video.js?v=14";
 import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js";
 
 const $ = (s) => document.querySelector(s), nuevo = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
@@ -150,20 +150,22 @@ function sorpresa() {
 // ——— Jugar ———
 let relojPista = 0;
 function pista(t, seg = 0) { const p = $("#pista"); clearTimeout(relojPista); p.textContent = t; p.classList.toggle("ver", !!t); if (seg) relojPista = setTimeout(() => p.classList.remove("ver"), seg * 1000); }
-function ponerModo(m) { modo = document.body.dataset.modo = m; if (m !== "jugar") pista(""); }
-function empezar() {
-  if (!ABIERTA) return;
+function ponerModo(m) { modo = document.body.dataset.modo = m; $("#turno").hidden = true; if (m !== "jugar") { pista(""); vela?.release?.().catch(() => {}); vela = null; } }
+function empezar(equipo = null) {
+  if (!ABIERTA) return; if (!Array.isArray(equipo)) equipo = null;
   vuelta++; sonido.despertar(); sonido.callar(); sonido.preparar(cancion); if (escena.p.sonido) sonido.traer(escena.p.sonido); $("#recado").classList.remove("ver"); $("#final").hidden = true; $("#video").pause(); $("#tira").replaceChildren();
-  juego = partido(diseno); escena.semilla = juego.semilla; escena.t = 0; escena.reiniciar(); ponerModo("jugar"); pintarMarcador(); pista(`¡Tócala para pegarle!\nCon ${FALLAS} fallas se acaba`); $("#pegar").focus({ preventScroll: true });
+  juego = partido(diseno); if (equipo) Object.assign(juego, { equipo, turno: 0, total: golpesDeEquipo(equipo.length), esperando: true }); document.body.classList.toggle("en-equipo", !!equipo); escena.semilla = juego.semilla; escena.t = 0; escena.reiniciar(); ponerModo("jugar"); pintarMarcador(); if (equipo) return verOrden(juego); pista(`¡Tócala para pegarle!\nCon ${FALLAS} fallas se acaba`); $("#pegar").focus({ preventScroll: true });
 }
 function pegar(x, y) {
   if (modo !== "jugar" || !juego || juego.esperando || juego.listo || document.hidden || performance.now() < juego.desde) return;
   juego.esperando = true; sonido.despertar();
-  const dio = escena.toca(x, y), c = escena.centro(), lado = x < c.x ? 1 : -1, este = juego; escena.alzarPalo(x, y, lado); sonido.tocar("silbo");
+  const dio = escena.toca(x, y), c = escena.centro(), lado = x < c.x ? 1 : -1, este = juego, quien = este.equipo && este.equipo[este.turno % este.equipo.length]; escena.alzarPalo(x, y, lado); sonido.tocar("silbo");
   if (!dio) {
     setTimeout(() => {
       if (juego !== este || modo !== "jugar") return;
-      const g = { x, y, lado, falla: true, en: escena.aLocal(x, y) }; este.golpes.push(g); este.fallas++; este.listo = este.fallas >= FALLAS; escena.fallar(g); pintarMarcador();
+      const g = { x, y, lado, falla: true, en: escena.aLocal(x, y), quien }; este.golpes.push(g); este.fallas++;
+      if (quien) { escena.fallar(g); pintarMarcador(); pista(`¡Falló ${quien}!`, 2.2); sonido.tocar("burla", 0.4); setTimeout(() => siguiente(este), 2300); return; } // entre varios, la falla solo cuesta el turno
+      este.listo = este.fallas >= FALLAS; escena.fallar(g); pintarMarcador();
       const quedan = FALLAS - este.fallas; pista(quedan > 1 ? `Te quedan ${quedan} fallas` : quedan ? "¡Cuidado! Otra falla y se acaba" : `¡${FALLAS} fallas! Se acabó`, quedan ? 1.4 : 0);
       if (este.listo) perder(este); else setTimeout(() => { este.esperando = false; }, 560); // un toque doble sin querer no cuenta
     }, 100);
@@ -172,17 +174,67 @@ function pegar(x, y) {
   const n = este.aciertos + 1, ultimo = n >= este.total; sonido.tocar(ultimo ? "romper" : "golpe" + (1 + ((n - 1) % 3)), 0.1); if (ultimo && escena.p.sonido) sonido.tocar(escena.p.sonido, 0.1);
   setTimeout(() => {
     if (juego !== este || modo !== "jugar") return;
-    const g = escena.planearGolpe(x, y, ultimo); g.en = escena.aLocal(x, y); g.lado = lado; este.golpes.push(g); este.aciertos = n; este.listo = ultimo; escena.golpear(g); pintarMarcador(); pista(""); navigator.vibrate?.(ultimo ? [60, 260, 220] : 45);
-    if (ultimo) terminar(este); else setTimeout(() => { este.esperando = false; }, 430);
+    const g = escena.planearGolpe(x, y, ultimo); g.en = escena.aLocal(x, y); g.lado = lado; g.quien = quien; este.golpes.push(g); este.aciertos = n; este.listo = ultimo; escena.golpear(g); pintarMarcador(); pista(""); navigator.vibrate?.(ultimo ? [60, 260, 220] : 45);
+    if (ultimo) terminar(este); else if (quien) setTimeout(() => siguiente(este), 1700); else setTimeout(() => { este.esperando = false; }, 430);
   }, 100);
 }
 function tomarFoto() { // se toma sola a la mitad de cada golpe
   const este = juego, n = este.fotos.length, c = lienzo(ANCHO_ESC, ALTO_ESC); escena.dibujar(c.getContext("2d"), {}); este.fotos.push(fotoChica(c));
-  c.toBlob((b) => { if (!b) return; const g = este.golpes[n], t = rotulo(este.golpes, n); este.capturas[n] = { b, t }; if (juego !== este) return; $("#tira").append(nuevo("li", { className: g.falla ? "falla" : "" }, nuevo("img", { src: URL.createObjectURL(b), alt: t }))); este.trasFoto?.(); }, "image/jpeg", 0.88);
+  c.toBlob((b) => { if (!b) return; const g = este.golpes[n], t = rotulo(este.golpes, n); este.capturas[n] = { b, t }; if (juego !== este) return; $("#tira").append(nuevo("li", { className: g.falla ? "falla" : "" }, nuevo("img", { src: URL.createObjectURL(b), alt: t }))); if (este.equipo && $("#tira").children.length > 10) $("#tira").firstChild.remove(); este.trasFoto?.(); }, "image/jpeg", 0.88);
 }
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
+// ——— Piñata compartida: de 3 a 10 personas se van pasando el mismo celular ———
+const MINIMO = 3, MAXIMO = 10;
+// Se rompe con jugadores + 3 a jugadores + 8 aciertos; mientras más alto, menos seguido sale.
+function golpesDeEquipo(n) { let r = alAzar(1, 100), k = 3; for (const p of [25, 25, 25, 13, 8, 4]) { if (r <= p) break; r -= p; k++; } return n + Math.min(k, 8); }
+const barajar = (l) => { const o = [...l]; for (let i = o.length - 1; i > 0; i--) { const j = alAzar(0, i); [o[i], o[j]] = [o[j], o[i]]; } return o; };
+const corto = (t) => [...limpio(t)].slice(0, 18).join("").trim();
+// Dos personas con el mismo nombre: la segunda sale como "Ana 2".
+function sinRepetir(l) { const ya = new Set(); return l.map((t) => { let q = t, k = 2; while (ya.has(q.toLocaleLowerCase("es"))) q = `${t} ${k++}`; ya.add(q.toLocaleLowerCase("es")); return q; }); }
+let equipo = null; const guardados = leer("jugadores"); let jugadores = (Array.isArray(guardados) ? guardados : []).map(corto).filter(Boolean).slice(0, MAXIMO);
+
+const cajas = () => [...document.querySelectorAll("#lista-jugadores input")];
+function juntar() { jugadores = cajas().map((c) => corto(c.value)).filter(Boolean); guardar("jugadores", jugadores); }
+function revisarLista() {
+  const l = cajas(), n = l.filter((c) => corto(c.value)).length; l.forEach((c, i) => { c.placeholder = `Jugador ${i + 1}`; c.setAttribute("aria-label", `Nombre del jugador ${i + 1}`); });
+  document.querySelectorAll("#lista-jugadores button").forEach((b) => { b.hidden = l.length <= MINIMO; }); $("#otro-jugador").hidden = l.length >= MAXIMO;
+  $("#faltan").textContent = n < MINIMO ? (n === MINIMO - 1 ? "Falta 1 nombre para empezar." : `Faltan ${MINIMO - n} nombres para empezar.`) : `Son ${n} jugadores. El orden sale al azar.`; $("#sortear").disabled = n < MINIMO;
+}
+function agregarCaja(valor = "", foco = false) {
+  if (cajas().length >= MAXIMO) return; const c = nuevo("input", { type: "text", maxLength: 18, value: valor, autocomplete: "off", autocapitalize: "words", spellcheck: false, enterKeyHint: "next" }), q = nuevo("button", { type: "button", ariaLabel: "Quitar jugador", textContent: "×" }), li = nuevo("li", {}, c, q);
+  c.oninput = () => { juntar(); revisarLista(); }; q.onclick = () => { li.remove(); juntar(); revisarLista(); };
+  c.onkeydown = (e) => { if (e.key !== "Enter") return; e.preventDefault(); const l = cajas(), i = l.indexOf(c); if (l[i + 1]) l[i + 1].focus(); else if (corto(c.value) && l.length < MAXIMO) agregarCaja("", true); else c.blur(); };
+  $("#lista-jugadores").append(li); revisarLista(); if (foco) c.focus();
+}
+function verJugadores() { if (!ABIERTA) return; sonido.despertar(); $("#lista-jugadores").replaceChildren(); for (let i = 0; i < Math.max(MINIMO, jugadores.length); i++) agregarCaja(jugadores[i] || ""); revisarLista(); $("#jugadores").showModal(); }
+function sortear(nombres) { equipo = sinRepetir(nombres.map(corto).filter(Boolean)).slice(0, MAXIMO); if (equipo.length < MINIMO) return; if ($("#jugadores").open) $("#jugadores").close(); empezar(barajar(equipo)); noSalirse(); }
+
+// Tarjeta entre palazo y palazo: nadie pega hasta que quien sigue toca su propio nombre.
+let tarjetas = 0;
+function tarjeta(este, titulo, cuerpo, boton, alTocar, es = false) {
+  const t = $("#turno"), b = $("#turno-listo"); $("#turno-titulo").textContent = titulo; $("#turno-cuerpo").replaceChildren(...cuerpo); b.textContent = boton; b.classList.toggle("es-nombre", !!es); b.setAttribute("aria-label", es ? `Soy ${boton}, me toca pegar` : boton); b.disabled = true; t.hidden = false; prenderPantalla();
+  const yo = ++tarjetas, prender = () => { delete b.dataset.cuenta; b.disabled = false; b.focus({ preventScroll: true }); };
+  const contar = (k) => { if (juego !== este || t.hidden || yo !== tarjetas) return; if (!k) return prender(); b.dataset.cuenta = k; setTimeout(contar, 1000, k - 1); };
+  delete b.dataset.cuenta; if (es) contar(3); else setTimeout(contar, 450, 0); // el nombre se prende al terminar el 3, 2, 1
+  b.onclick = () => { if (juego !== este || b.disabled) return; sonido.despertar(); alTocar(); };
+}
+function verOrden(este) { tarjeta(este, "El orden salió así", [nuevo("ol", {}, ...este.equipo.map((n) => nuevo("li", { textContent: n })))], "Empezar", () => verTurno(este)); }
+function verTurno(este) {
+  const n = este.equipo.length, quien = este.equipo[este.turno % n], sigue = este.equipo[(este.turno + 1) % n]; pista("");
+  tarjeta(este, "Le toca a", [nuevo("p", { textContent: "Al terminar la cuenta, toca tu nombre y dale un palazo." }), nuevo("p", { className: "sigue", textContent: `Después sigue ${sigue}` })], quien, () => {
+    $("#turno").hidden = true; este.desde = performance.now() + 350; este.esperando = false; pista(`¡Dale, ${quien}!`, 1.8); $("#pegar").focus({ preventScroll: true });
+  }, true);
+}
+function siguiente(este) { if (juego !== este || modo !== "jugar") return; este.turno++; verTurno(este); }
+// Que la pantalla no se apague mientras el celular anda de mano en mano, y que el botón de atrás no tire la partida.
+let vela = null;
+async function prenderPantalla() { try { if (!vela || vela.released) vela = await navigator.wakeLock?.request("screen"); } catch { vela = null; } }
+function noSalirse() { try { history.pushState({ pinata: 1 }, ""); } catch {} }
+addEventListener("popstate", () => { if (juego?.equipo && modo === "jugar" && !juego.listo) { noSalirse(); recado("La partida sigue. Para dejarla, toca Salir."); } });
+
 function pintarMarcador() {
+  if (juego.equipo) { $("#aciertos").textContent = juego.aciertos; $("#fallas").replaceChildren(nuevo("b", { textContent: juego.fallas })); $("#marcador").setAttribute("aria-label", `Aciertos: ${juego.aciertos}. Fallas: ${juego.fallas}.`); return; }
   $("#aciertos").textContent = juego.aciertos; $("#fallas").replaceChildren(...Array.from({ length: FALLAS }, (_, i) => nuevo("i", { className: i < juego.fallas ? "va" : "" })));
   $("#marcador").setAttribute("aria-label", `Aciertos: ${juego.aciertos}. Fallas: ${juego.fallas} de ${FALLAS}.`);
 }
@@ -195,10 +247,11 @@ async function terminar(este) {
   const yo = vuelta; guardarArchivo("video", null); video = null; setTimeout(() => yo === vuelta && sonido.musica(este.cancion), 1500);
   await dormir(4600); if (yo !== vuelta) return;
   guardarArchivo("capturas", este.capturas.filter(Boolean)); mostrarFinal(este.capturas.filter(Boolean)); $("#armando").hidden = false; $(".barra i").style.transform = "scaleX(0)";
+  const quien = este.golpes[este.golpes.length - 1].quien; ponerQuien(quien);
   try {
     await Promise.all([document.fonts.load("60px Chicle"), document.fonts.load("700 40px Rubik")]).catch(() => {});
     const v = await hacerVideo({ diseno: este.d, semilla: este.semilla, golpes: este.golpes, fotos: este.fotos, cancion: este.cancion, extra: escena.p.sonido, nombre: este.nombre, piezas: escena.p, fondo: escena.fondo, direccion: CORTA }, (p) => { if (yo === vuelta) $(".barra i").style.transform = `scaleX(${limitar(p, 0, 1)})`; }, () => yo !== vuelta);
-    if (yo !== vuelta) return; v.nuevo = NUEVO; guardarArchivo("video", v); ponerVideo(v);
+    if (yo !== vuelta) return; v.nuevo = NUEVO; v.quien = quien; guardarArchivo("video", v); ponerVideo(v);
   } catch (e) {
     if (yo !== vuelta) return; console.warn("video", e); $("#armando").hidden = true; avisar("Este navegador no pudo armar el video. Tus fotos sí quedaron: tócalas para compartirlas. Para el video, abre la página en Chrome o Safari.");
   }
@@ -206,22 +259,24 @@ async function terminar(este) {
 
 // ——— Final: video, fotos y compartir ———
 function avisar(t) { $("#aviso").textContent = t; $("#aviso").hidden = !t; }
-let perdida = false;
+let perdida = false, campeon = "";
+const tituloFinal = () => (campeon ? `¡La rompió ${campeon}!` : `¡Feliz año nuevo ${anioVideo}!`);
+function ponerQuien(q) { campeon = q || ""; $("#titulo-final").textContent = tituloFinal(); $("#otra").textContent = campeon && equipo ? "Jugar otra vez" : "Romper otra igual"; }
 function mostrarFinal(capturas, perdio = null) {
   perdida = !!perdio; $("#final").classList.toggle("perdio", perdida); $("#perdiste").textContent = perdio ? `Fallaste ${FALLAS} veces y el ${VIEJO} sigue ahí colgado. ${perdio.aciertos ? `Le diste ${perdio.aciertos} ${perdio.aciertos === 1 ? "vez" : "veces"}.` : "No le diste ni una."} ¡Va de nuevo!` : "";
-  anioVideo = NUEVO; $("#titulo-final").textContent = perdio ? "¡Se te fue viva la piñata!" : `¡Feliz año nuevo ${NUEVO}!`; ponerModo("final"); avisar(""); $("#armando").hidden = true; const v = $("#video"); v.hidden = true; v.removeAttribute("src"); $("#compartir").disabled = $("#bajar").disabled = true; $("#final").hidden = false; $("#final").scrollTop = 0;
+  anioVideo = NUEVO; ponerQuien(""); if (perdio) $("#titulo-final").textContent = "¡Se te fue viva la piñata!"; ponerModo("final"); avisar(""); $("#armando").hidden = true; const v = $("#video"); v.hidden = true; v.removeAttribute("src"); $("#compartir").disabled = $("#bajar").disabled = true; $("#final").hidden = false; $("#final").scrollTop = 0;
   album.forEach((u) => URL.revokeObjectURL(u)); album = [];
   $("#album").replaceChildren(...capturas.map((q, i) => { const { b, t } = q.b ? q : { b: q, t: i === capturas.length - 1 ? "¡Se rompió!" : `Golpe ${i + 1}` }, u = URL.createObjectURL(b); album.push(u); return nuevo("li", {}, nuevo("button", { type: "button", onclick: () => verFoto(b, u, i, t) }, nuevo("img", { src: u, alt: "" }), t)); }));
 }
 let direccionVideo = "";
 function ponerVideo(d) {
-  anioVideo = d.nuevo || (ABIERTA ? NUEVO : NUEVO - 1); $("#titulo-final").textContent = `¡Feliz año nuevo ${anioVideo}!`; video = d; URL.revokeObjectURL(direccionVideo); direccionVideo = URL.createObjectURL(d.blob); const v = $("#video"); v.src = direccionVideo; v.hidden = false; $("#armando").hidden = true; $("#compartir").disabled = $("#bajar").disabled = false; sonido.callar(); v.play().catch(() => {});
+  anioVideo = d.nuevo || (ABIERTA ? NUEVO : NUEVO - 1); ponerQuien(d.quien); video = d; URL.revokeObjectURL(direccionVideo); direccionVideo = URL.createObjectURL(d.blob); const v = $("#video"); v.src = direccionVideo; v.hidden = false; $("#armando").hidden = true; $("#compartir").disabled = $("#bajar").disabled = false; sonido.callar(); v.play().catch(() => {});
   if (d.ext !== "mp4") avisar("Tu navegador hizo el video en formato WebM. Si WhatsApp no lo acepta, abre la página en Chrome o Safari.");
 }
 let relojRecado = 0;
 function recado(t) { const r = $("#recado"); r.textContent = t; r.classList.add("ver"); clearTimeout(relojRecado); relojRecado = setTimeout(() => r.classList.remove("ver"), 4200); }
 let anioVideo = NUEVO; // un video guardado conserva su año
-const mensaje = () => perdida ? `¡Casi rompo mi piñata del ${VIEJO}! 🪅 A ver si tú sí le das en Adiós año viejo: ${PAGINA}` : `¡Feliz año nuevo ${anioVideo}! 🪅 Así rompí mi piñata del ${anioVideo - 1}. Rompe la tuya en Adiós año viejo: ${PAGINA}`;
+const mensaje = () => perdida ? `¡Casi rompo mi piñata del ${VIEJO}! 🪅 A ver si tú sí le das en Adiós año viejo: ${PAGINA}` : campeon ? `¡Feliz año nuevo ${anioVideo}! 🪅 Jugamos piñata compartida y ${campeon} rompió el ${anioVideo - 1}. Júntense a romper la suya en Adiós año viejo: ${PAGINA}` : `¡Feliz año nuevo ${anioVideo}! 🪅 Así rompí mi piñata del ${anioVideo - 1}. Rompe la tuya en Adiós año viejo: ${PAGINA}`;
 function descargar(blob, nombre) { const u = URL.createObjectURL(blob), a = nuevo("a", { href: u, download: nombre }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
 async function copiar(t) { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } }
 async function compartirArchivo(blob, nombre) {
@@ -245,10 +300,11 @@ function pintarNombre() { $("#arriba h1").textContent = document.title = nombre 
 $("#nombre").value = nombre; pintarNombre();
 $("#nombre").oninput = (e) => { nombre = limpio(e.target.value); guardar("nombre", nombre); pintarNombre(); };
 $("#nombre").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); }; $("#nombre").onblur = (e) => { e.target.value = nombre; };
-$("#romper").onclick = $("#otra").onclick = $("#reintentar").onclick = empezar; $("#editar").onclick = $("#cerrar-final").onclick = $("#volver").onclick = aEditar; $("#sorpresa").onclick = sorpresa;
+$("#romper").onclick = $("#reintentar").onclick = () => empezar(); $("#otra").onclick = () => (campeon && equipo ? sortear(equipo) : empezar());
+$("#compartida").onclick = verJugadores; $("#otro-jugador").onclick = () => agregarCaja("", true); $("#sortear").onclick = () => sortear(jugadores); $("#jugadores-cerrar").onclick = () => $("#jugadores").close(); $("#turno-salir").onclick = () => aEditar(); $("#editar").onclick = $("#cerrar-final").onclick = $("#volver").onclick = aEditar; $("#sorpresa").onclick = sorpresa;
 $("#compartir").onclick = () => video && compartirArchivo(video.blob, `feliz-${anioVideo}.` + video.ext); $("#bajar").onclick = () => { if (video) { descargar(video.blob, `feliz-${anioVideo}.` + video.ext); recado("Descargando tu video…"); } }; $("#enlace").onclick = mandarPagina;
 $("#foto-compartir").onclick = () => compartirArchivo(...fotoActual); $("#foto-bajar").onclick = () => descargar(...fotoActual); $("#foto-cerrar").onclick = () => $("#foto").close();
-const verUltimo = async () => { const [v, c] = [await leerArchivo("video"), await leerArchivo("capturas")]; if (!v?.blob) return; vuelta++; mostrarFinal(c || []); ponerVideo(v); };
+const verUltimo = async () => { const [v, c] = [await leerArchivo("video"), await leerArchivo("capturas")]; if (!v?.blob) return; vuelta++; equipo = null; mostrarFinal(c || []); ponerVideo(v); };
 document.querySelectorAll("[data-ultimo]").forEach((b) => { b.onclick = verUltimo; });
 const pintarSonido = () => $("#sonido").setAttribute("aria-pressed", sonido.prendido); $("#sonido").onclick = () => { sonido.prendido = !sonido.prendido; guardar("sonido", sonido.prendido); pintarSonido(); if (sonido.prendido) { sonido.despertar(); sonido.tocar("golpe1"); } else sonido.callar(); }; pintarSonido();
 tela.addEventListener("pointerdown", (e) => { if (modo === "jugar") { e.preventDefault(); if (e.isPrimary !== false && !e.button) pegar(...aEscenario(e)); } else if (modo === "editar" && !quieto && escena) { const [x] = aEscenario(e); escena.om += x < 360 ? 0.3 : -0.3; escena.gv += x < 360 ? 1.4 : -1.4; } });

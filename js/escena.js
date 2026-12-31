@@ -1,8 +1,8 @@
 // La fiesta: patio, piñata colgada, palazos, dulces y cohetes. Todo en un escenario de 720 × 1280.
 // Con el mismo diseño, la misma semilla y los mismos golpes sale siempre igual; por eso el video repite el juego.
 import { TAU, azar, lienzo, mezclar, limitar, suave, rebote, claro, oscuro, alfa, variar } from "./base.js";
-import { coloresDe, poner } from "./pinata.js?v=13";
-import { hacerPiezas } from "./figuras.js?v=13";
+import { coloresDe, poner } from "./pinata.js?v=14";
+import { hacerPiezas } from "./figuras.js?v=14";
 
 export const ANCHO_ESC = 720, ALTO_ESC = 1280;
 const CUERDA_X = 360, CUERDA_Y = -170, LARGO = 720, PISO = 1090;
@@ -177,6 +177,11 @@ export class Escena {
     for (const q of this.nums) q.v += g.lado * r.entre(1, 4);
   }
 
+  // Un golpe que no se enseña en el video, pero sí deja su hoyo y lo que tiró.
+  golpeCallado(g) {
+    const ec = this.cuerpos[g.cuerpo]; this.golpes++; ec.hoyos.push({ ...g.hoyo }); this.danar(g.cuerpo); if (g.cuerpoCae >= 0) this.cuerpos[g.cuerpoCae].puesto = false;
+    for (const i of g.caen) this.partes[i].puesto = false; for (const i of g.aflojan) { this.partes[i].flojo = 1; this.partes[i].vence = 0.4; }
+  }
   // Palazo al aire: no rompe nada ni mueve el sorteo; la piñata solo se mece con el vientecito.
   fallar(g) {
     this.fallo = true; this.imp = 0; this.golpeLado = g.lado; this.golpeEn = { x: g.x, y: g.y, a: 0 }; this.lineas = 1 + ((this.semilla * 7 + this.fallas * 131) % 999983);
