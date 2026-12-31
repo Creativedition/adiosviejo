@@ -1,12 +1,12 @@
 // Pantallas: decorar → pegarle → video para compartir.
 import { lienzo, limitar, mezclar, azar, claro, oscuro, luz } from "./base.js";
 import { VIEJO, NUEVO, ABIERTA, ABRE } from "./anio.js";
-import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=10";
-import { hacerPiezas, muestraFigura } from "./figuras.js?v=10";
-import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=10";
-import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=10";
-import { Sonido, CANCIONES } from "./sonido.js?v=10";
-import { hacerVideo, fotoChica } from "./video.js?v=10";
+import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=11";
+import { hacerPiezas, muestraFigura } from "./figuras.js?v=11";
+import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=11";
+import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=11";
+import { Sonido, CANCIONES } from "./sonido.js?v=11";
+import { hacerVideo, fotoChica } from "./video.js?v=11";
 import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js";
 
 const $ = (s) => document.querySelector(s), nuevo = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
@@ -96,10 +96,10 @@ function armarPanel() {
   BLOQUES.forEach((b) => armarColores(...b));
   [5, 7, 9].forEach((n) => { const b = nuevo("button", { type: "button", textContent: n + " picos", onclick: () => cambiar({ ...diseno, cantidad: n }) }); b.dataset.cuantos = n; $("#cantidad").append(b); });
   for (const [caja, lista, k] of [["#figuras", FIGURAS, "figura"], ["#estilos-pico", ESTILOS_PICO, "estiloPico"], ["#estilos-numero", ESTILOS_NUMERO, "estiloNumero"]]) lista.forEach((e) => { const b = nuevo("button", { type: "button", onclick: () => cambiar({ ...diseno, [k]: e.id }) }, nuevo("canvas"), e.nombre); b.dataset.id = e.id; $(caja).append(b); });
-  for (const g of new Set(CANCIONES.map((c) => c.grupo))) { const f = nuevo("button", { type: "button", textContent: g, onclick: () => { grupo = g; pintarPanel(); $(".hojas").scrollTop = 0; } }); f.dataset.grupo = g; $("#grupos").append(f); for (const c of CANCIONES.filter((q) => q.grupo === g)) { const b = nuevo("button", { type: "button", onclick: () => elegirCancion(c.id) }, nuevo("b", { textContent: c.nombre }), nuevo("small", { textContent: c.dato })); b.dataset.cancion = c.id; b.dataset.de = g; $("#canciones").append(b); } }
+  for (const g of new Set(CANCIONES.map((c) => c.grupo))) { const f = nuevo("button", { type: "button", textContent: g, onclick: () => { grupo = g; pintarPanel(); $(".hojas").scrollTop = 0; verGrupo(); } }); f.dataset.grupo = g; $("#grupos").append(f); for (const c of CANCIONES.filter((q) => q.grupo === g)) { const b = nuevo("button", { type: "button", onclick: () => elegirCancion(c.id) }, nuevo("b", { textContent: c.nombre }), nuevo("small", { textContent: c.dato })); b.dataset.cancion = c.id; b.dataset.de = g; $("#canciones").append(b); } }
   const tabs = [...document.querySelectorAll("[role=tab]")];
   const abrir = (t) => {
-    tabs.forEach((q) => { const si = q === t; q.setAttribute("aria-selected", si); q.tabIndex = si ? 0 : -1; $("#" + q.getAttribute("aria-controls")).hidden = !si; }); $(".hojas").scrollTop = 0;
+    tabs.forEach((q) => { const si = q === t; q.setAttribute("aria-selected", si); q.tabIndex = si ? 0 : -1; $("#" + q.getAttribute("aria-controls")).hidden = !si; }); $(".hojas").scrollTop = 0; verGrupo();
     const bloque = BLOQUES.find(([c]) => $("#" + t.getAttribute("aria-controls")).contains($(c))); if (bloque && (!bloque[1].some(([k]) => k === parte[0]) || (parte[0] === "numeros" && parte.length > 1))) parte = [t.id === "t-figura" ? "picos" : bloque[1][0][0]]; pintarPanel();
   };
   tabs.forEach((t, i) => { t.onclick = () => abrir(t); t.onkeydown = (e) => { const d = { ArrowRight: 1, ArrowLeft: -1 }[e.key]; if (d) { const q = tabs[(i + d + tabs.length) % tabs.length]; q.focus(); abrir(q); } }; });
@@ -116,6 +116,8 @@ async function pintarMuestras() {
     }
   }
 }
+// Deja a la vista el botón del tipo de música elegido; la fila se recorre con el dedo.
+const verGrupo = () => { const f = $("#grupos"), b = $("#grupos [aria-pressed=true]"); if (b) f.scrollLeft = b.offsetLeft - f.offsetLeft - (f.clientWidth - b.offsetWidth) / 2; };
 let oyendo = null;
 function elegirCancion(id) {
   cancion = id; guardar("cancion", id); oyendo = null; sonido.despertar(); // tocarla siempre la pone desde el principio; para callarla está el botón de parar

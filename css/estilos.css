@@ -101,14 +101,15 @@ body:not([data-modo="editar"]) #panel { transform: translateY(110%); visibility:
 #solo-picos { display: grid; gap: .5rem; }
 #solo-picos .muestras canvas { height: 46px; }
 #canciones { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; padding: 0 .75rem .3rem; }
-#grupos { display: flex; gap: .35rem; padding: 0 .75rem .45rem; position: sticky; top: 0; background: var(--papel); z-index: 1; }
-#grupos button { flex: 1 1 auto; min-height: 44px; padding: 0 .3rem; background: var(--papel2); border-radius: 22px; font-weight: 600; font-size: .86rem; white-space: nowrap; }
+#grupos { display: flex; gap: .35rem; padding: 0 .75rem .45rem; position: sticky; top: 0; background: var(--papel); z-index: 1; overflow-x: auto; scrollbar-width: none; }
+#grupos::-webkit-scrollbar { display: none; }
+#grupos button { flex: 0 0 auto; min-height: 44px; padding: 0 .85rem; background: var(--papel2); border-radius: 22px; font-weight: 600; font-size: .86rem; white-space: nowrap; }
 #grupos [aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
 #figuras { grid-template-columns: repeat(4, 1fr); gap: .4rem; }
 #figuras button { font-size: .8rem; padding: .15rem .1rem .3rem; }
 #figuras canvas { height: 78px; }
 .colores .auto { grid-column: span 2; background: var(--papel2); font-weight: 600; font-size: .85rem; }
-.enlaces { display: flex; justify-content: center; gap: 1.2rem; font-size: .95rem; white-space: nowrap; }
+.enlaces { display: flex; justify-content: center; gap: clamp(.6rem, 3.5vw, 1.4rem); font-size: .92rem; white-space: nowrap; }
 #canciones button { min-height: 52px; text-align: left; background: var(--papel2); border-radius: 8px; padding: .3rem .6rem; display: grid; align-content: center; }
 #canciones [data-cancion="dale"] { grid-column: 1 / -1; order: -1; }
 #canciones small { font-size: .76rem; line-height: 1.2; }

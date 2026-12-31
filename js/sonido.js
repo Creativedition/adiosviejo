@@ -102,30 +102,126 @@ const SIb = [46, 62, 65, 70], FA7 = [53, 60, 65, 69], DO7 = [48, 60, 64, 70], RE
 const AC = (x) => { const [, l, b, t] = /^([A-G])(b?)(m?7?)$/.exec(x), r = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }[l] - (b ? 1 : 0), p = [0, t[0] === "m" ? 3 : 4, 7, ...(t.endsWith("7") ? [10] : [])]; return [36 + ((r + 12) % 12), ...p.map((d) => 60 + ((r + d + 12) % 12)).sort((a, b) => a - b)]; };
 const ACS = (t) => t.split(" ").map((x) => (x.includes("-") ? x.split("-").map(AC) : AC(x)));
 export const CANCIONES = [
-  { id: "auld", grupo: "Año nuevo", nombre: "Auld Lang Syne", dato: "La del brindis de las doce", ritmo: "polka", voz: "campana", q: 1 / 3, n: 4, alza: 1, tono: FA7,
-    acordes: [FA7, DO7, FA7, SIb, FA7, DO7, [SIb, DO7], FA7],
-    mel: "60/1 65/1.5 65/.5 65/1 69/1 67/1.5 65/.5 67/1 69/1 65/1.5 65/.5 69/1 72/1 74/3 74/1 72/1.5 69/.5 69/1 65/1 67/1.5 65/.5 67/1 69/1 65/1.5 62/.5 62/1 60/1 65/3",
-    fin: { q: 0.27, alza: 1, acordes: [FA7, DO7, [SIb, DO7]], mel: "74/1 72/1.5 69/.5 69/1 65/1 67/1.5 65/.5 67/1 69/1 65/1.5 62/.5 62/1 60/1 65/2" } },
-  { id: "alegria", grupo: "Año nuevo", nombre: "Himno a la alegría", dato: "Beethoven, Novena sinfonía", ritmo: "polka", voz: "campana", q: 1 / 3, n: 4, alza: 0, tono: AC("C"),
-    acordes: ACS("C G7 C C-G7 C G7 C G7-C"),
-    mel: "76/1 76/1 77/1 79/1 79/1 77/1 76/1 74/1 72/1 72/1 74/1 76/1 76/1.5 74/.5 74/2 76/1 76/1 77/1 79/1 79/1 77/1 76/1 74/1 72/1 72/1 74/1 76/1 74/1.5 72/.5 72/2",
-    fin: { q: 0.34, alza: 0, acordes: ACS("G7 C G7"), mel: "79/1 77/1 76/1 74/1 72/1 72/1 74/1 76/1 74/1.5 72/.5 72/2" } },
-  { id: "companero", grupo: "Año nuevo", nombre: "Es un buen compañero", dato: "La de los brindis", ritmo: "son", voz: "campana", q: 1 / 6, n: 6, alza: 1, tono: AC("G"),
-    acordes: ACS("G C-G D7 G G C-G G-D7 G G-C G G-C G G C-G G-D7 G"),
-    mel: "67/1 71/2 71/1 71/1 69/1 71/1 72/3 71/2 71/1 69/2 69/1 69/1 67/1 69/1 71/3 67/2 67/1 71/2 71/1 71/1 69/1 71/1 72/3 71/2 74/1 71/2 67/1 69/1 67/1 69/1 67/3 67/2 74/1 74/2 71/1 76/2 76/1 74/3 74/2 74/1 74/2 71/1 76/2 76/1 74/3 74/2 67/1 71/2 71/1 71/1 69/1 71/1 72/3 71/2 74/1 71/2 67/1 69/1 67/1 69/1 67/3 67/2",
-    fin: { q: 0.18, alza: 1, acordes: ACS("G C-G G-D7"), mel: "67/1 71/2 71/1 71/1 69/1 71/1 72/3 71/2 74/1 71/2 67/1 69/1 67/1 69/1 67/3" } },
-  { id: "danubio", grupo: "Año nuevo", nombre: "Danubio azul", dato: "Vals de Strauss", ritmo: "vals", voz: "campana", q: 1 / 3, n: 3, alza: 1, tono: DO,
-    acordes: [DO, DO, DO, DO, DO, DO, SOL7, SOL7, SOL7, SOL7, SOL7, SOL7, SOL7, SOL7, DO, DO],
-    mel: "60/1 60/1 64/1 67/1 67/1 r/1 79/1 79/1 r/1 76/1 76/1 r/1 60/1 60/1 64/1 67/1 67/1 r/1 79/1 79/1 r/1 77/1 77/1 r/1 59/1 59/1 62/1 69/1 69/1 r/1 81/1 81/1 r/1 77/1 77/1 r/1 59/1 59/1 62/1 69/1 69/1 r/1 81/1 81/1 r/1 76/1 76/1 r/1",
-    fin: { q: 0.28, alza: 1, acordes: [DO, DO, REm, SOL7], mel: "66/1 67/2 76/1 72/2 64/1 62/2 69/1 67/2 60/1 72/2" } },
-  { id: "patines", grupo: "Año nuevo", nombre: "Los patinadores", dato: "Vals de Waldteufel", ritmo: "vals", voz: "violin", q: 0.25, n: 3, alza: 0, tono: AC("G"),
-    acordes: ACS("G G D7 D7 D7 D7 G G Em Em Am Am D7 D7 G D7"),
-    mel: "71/3 74/2 76/1 76/6 72/3 76/2 78/1 78/6 81/3 79/2 71/1 74/3 72/2 71/1 71/3 69/3 67/1 76/1 74/1 72/1 71/1 69/1",
-    fin: { q: 0.2, alza: 0, acordes: ACS("Em Em Am Am D7 D7"), mel: "81/3 79/2 71/1 74/3 72/2 71/1 71/3 69/3 67/2" } },
-  { id: "galan", grupo: "Año nuevo", nombre: "Nos Galan", dato: "Nochevieja en Gales, siglo XVIII", ritmo: "polka", voz: "campana", q: 1 / 3, n: 4, alza: 0, tono: DO,
-    acordes: [DO, DO, [SOL, DO], [SOL, DO], SOL, [DO, SOL], [DO, RE], [RE, SOL]],
-    mel: "79/1.5 77/.5 76/1 74/1 72/1 74/1 76/1 72/1 74/.5 76/.5 77/.5 74/.5 76/1.5 74/.5 72/1 71/1 72/2 74/1.5 76/.5 77/1 74/1 76/1.5 77/.5 79/1 74/1 76/.5 78/.5 79/1 81/.5 83/.5 84/1 83/1 81/1 79/2",
-    fin: { q: 0.25, alza: 0, acordes: [DO, DO, [FA, DO], [SOL, SOL]], mel: "79/1.5 77/.5 76/1 74/1 72/1 74/1 76/1 72/1 81/.5 81/.5 81/.5 81/.5 79/1.5 77/.5 76/1 74/1 72/2" } },
+  { id: "dale", grupo: "Mexicanas", nombre: "Dale, dale, dale", dato: "La de romper la piñata, tradicional", ritmo: "vals", voz: "trompetas", q: 0.25, n: 3, alza: 2, tono: AC("C"), palmas: true,
+    acordes: ACS("F G7 C C F G7 C C F G7 C C F G7 C C C C C G7 G7 G7 G7 C C C G7 G7 G7 G7 G7 C"),
+    mel: "67/.5 64/.5 67/.5 64/.5 69/1 69/1.5 69/.5 71/1 71/1.5 67/.5 72/1 72/2.5 r/.5 67/.5 64/.5 67/.5 64/.5 69/1 69/1.5 69/.5 71/1 71/1.5 67/.5 72/1 72/2.5 r/.5 79/.5 76/.5 79/.5 76/.5 81/1 81/1.5 81/.5 83/1 83/1.5 79/.5 84/1 84/2.5 r/.5 79/.5 76/.5 79/.5 76/.5 81/1 81/1.5 81/.5 83/1 83/1.5 79/.5 84/1 84/2.5 r/.5 r/2 76/1 72/1.5 67/.5 76/1 72/1.5 67/.5 72/1 71/1 69/1 69/1 67/2 67/1 67/.5 67/.5 67/.5 67/.5 77/1 74/1.5 72/.5 71/1 69/1 71/1 74/1 72/2 67/.5 67/.5 67/.5 67/.5 67/.5 67/.5 76/1 72/2 67/.5 67/.5 67/.5 67/.5 67/.5 67/.5 77/1 74/2 67/.5 67/.5 67/.5 67/.5 67/.5 67/.5 77/.5 77/.5 74/.5 74/.5 71/.5 71/.5 69/2 71/1 72/1",
+    fin: { q: 0.19, alza: 2, acordes: ACS("F G7 C C F G7"), mel: "67/.5 64/.5 67/.5 64/.5 69/1 69/1.5 69/.5 71/1 71/1.5 67/.5 72/1 72/2.5 r/.5 67/.5 64/.5 67/.5 64/.5 69/1 69/1.5 69/.5 71/1 71/1.5 67/.5 72/2" } },
+  { id: "jarabe", grupo: "Mexicanas", nombre: "Jarabe tapatío", dato: "El baile del sombrero, siglo XIX", ritmo: "son", voz: "trompetas", q: 0.155, n: 6, alza: 2, tono: AC("C"),
+    acordes: ACS("C C C G7 G7 G7 G7 C C C C G7 G7 G7 G7 C D7 G D7 G D7 G D7 G"),
+    mel: "79/1 78/1 79/1 76/1 75/1 76/1 72/1 71/1 72/1 67/3 64/1 65/1 67/1 69/1 71/1 72/1 74/1 76/1 77/1 74/3 77/1 76/1 77/1 74/1 73/1 74/1 71/1 70/1 71/1 67/3 79/1 78/1 79/1 81/1 79/1 77/1 76/1 74/1 72/3 r/1 79/1 78/1 79/1 76/1 75/1 76/1 72/1 71/1 72/1 67/3 64/1 65/1 67/1 69/1 71/1 72/1 74/1 76/1 77/1 74/3 77/1 76/1 77/1 74/1 73/1 74/1 71/1 70/1 71/1 67/3 79/1 78/1 79/1 81/1 79/1 77/1 76/1 74/1 72/3 r/1 74/1 74/1 74/1 69/1 69/1 69/1 72/1 72/1 72/1 71/3 74/1 74/1 74/1 69/1 69/1 69/1 72/1 72/1 71/4 74/1 74/1 74/1 69/1 69/1 69/1 72/1 72/1 72/1 71/3 74/1 74/1 74/1 76/1 74/1 72/1 71/1 69/1 67/3 r/1",
+    fin: { q: 0.17, alza: 2, acordes: ACS("G7 G7 G7"), mel: "77/1 76/1 77/1 74/1 73/1 74/1 71/1 70/1 71/1 67/3 79/1 78/1 79/1 81/1 79/1 77/1 76/1 74/1 72/3" } },
+  { id: "bamba", grupo: "Mexicanas", nombre: "La bamba", dato: "Son jarocho tradicional", ritmo: "merengue", voz: "guitarra", q: 0.36, n: 4, alza: 3.5, tono: AC("C"),
+    acordes: ACS("C-F G7 C-F G7 C-F G7 C-F G7 C-F G7 C-F G7 C-F G7 C-F G7"),
+    mel: "77/.5 77/.5 77/.5 77/1 77/.5 76/.5 76/.5 72/1.5 r/2 r/.5 77/.5 77/.5 77/.5 77/1 77/.5 76/.5 76/.5 72/1 72/.5 72/.5 72/1 74/.5 74/.5 71/1 74/.5 77/1 76/.5 74/.5 76/1 72/1 r/2 r/.5 77/.5 77/1 77/.5 77/1 77/.5 76/1 72/.5 72/.5 72/.5 72/1 74/.5 74/.5 71/1 74/.5 77/.5 76/.5 74/.5 76/.5 72/1 r/3 r/4 72/2 69/1.5 71/.5 71/.5 67/1.5 r/2 76/2 72/1.5 74/.5 74/.5 74/1.5 r/2 72/2 69/1.5 71/.5 71/.5",
+    fin: { q: 0.32, alza: 3.5, acordes: ACS("C-F G7"), mel: "77/.5 77/1 77/.5 77/1 77/.5 76/1 72/.5 72/.5 72/.5 72/1 74/.5 74/.5 71/1 74/.5 77/.5 76/.5 74/.5 76/.5 72/2" } },
+  { id: "mananitas", grupo: "Mexicanas", nombre: "Las mañanitas", dato: "Por si alguien cumple años", ritmo: "vals", voz: "violin", q: 0.42, n: 3, alza: 1, tono: AC("G"),
+    acordes: ACS("G D7 G C G D7 D7 G D7 G D7 G C G D7 G"),
+    mel: "62/.5 62/.5 67/1.5 67/.5 66/.5 67/.5 69/1.5 66/.5 67/.5 69/.5 71/1.5 67/.5 69/.5 71/.5 72/2 72/.5 72/.5 71/1.5 69/.5 67/.5 66/.5 69/1 67/.5 66/.5 67/.5 69/.5 71/1 72/1 69/1 67/2 71/1 69/1 66/.5 66/.5 67/.5 69/.5 71/1 67/1 71/1 69/1 66/.5 66/.5 67/.5 69/.5 71/2 67/.5 67/.5 72/1.5 72/.5 72/.5 72/.5 71/1 67/.5 66/.5 67/.5 69/.5 71/1 72/1 69/1 67/2",
+    fin: { q: 0.37, alza: 1, acordes: ACS("C G D7"), mel: "67/.5 67/.5 72/1.5 72/.5 72/.5 72/.5 71/1 67/.5 66/.5 67/.5 69/.5 71/1 72/1 69/1 67/2" } },
+  { id: "cucaracha", grupo: "Mexicanas", nombre: "La cucaracha", dato: "Corrido tradicional", ritmo: "polka", voz: "trompetas", q: 0.25, n: 4, alza: 1.5, tono: AC("F"),
+    acordes: ACS("F F F C7 C7 C7 C7 F F F F C7 C7 C7 C7 F"),
+    mel: "60/.5 60/.5 60/.5 65/1.5 69/1 60/.5 60/.5 60/.5 65/1.5 69/1.5 r/1 r/.5 65/1 65/.5 64/.5 64/.5 62/.5 62/.5 60/2 r/.5 60/.5 60/.5 60/.5 64/1.5 67/1 60/.5 60/.5 60/.5 64/1.5 67/1.5 r/1 r/.5 72/1 74/.5 72/.5 70/.5 69/.5 67/.5 69/1.5 65/1.5 r/1 r/.5 60/1 60/.5 65/.5 65/.5 69/.5 69/.5 72/1.5 69/2.5 r/.5 72/1 74/.5 72/.5 70/.5 69/.5 72/.5 70/1.5 67/2.5 r/.5 60/1 60/.5 64/.5 64/.5 67/.5 67/.5 70/1.5 67/2.5 r/.5 72/1 74/.5 72/.5 70/.5 69/.5 67/.5 69/1.5 65/1",
+    fin: { q: 0.3, alza: 1.5, acordes: ACS("C7 C7"), mel: "60/.5 60/.5 60/.5 64/1.5 67/1.5 r/1 r/.5 72/1 74/.5 72/.5 70/.5 69/.5 67/.5 65/2" } },
+  { id: "huapango", grupo: "Mexicanas", nombre: "Huapango tamaulipeco", dato: "Original, con violín huasteco", ritmo: "son", voz: "violin", q: 0.155, n: 6, alza: 0, tono: AC("D"),
+    acordes: ACS("D A7 A7 D G D A7 D"),
+    mel: "78/2 78/1 81/1 78/1 74/1 76/2 76/1 79/1 76/1 73/1 73/1 76/1 79/1 81/2 79/1 78/3 74/3 83/2 83/1 79/1 78/1 79/1 81/2 81/1 78/1 76/1 78/1 79/1 78/1 76/1 73/1 76/1 73/1 74/3 r/3",
+    fin: { q: 0.18, alza: 0, acordes: ACS("G D A7"), mel: "83/1 79/1 83/1 86/2 83/1 81/1 78/1 81/1 86/2 81/1 79/1 78/1 76/1 73/1 76/1 79/1 74/3" } },
+  { id: "quebradita", grupo: "Mexicanas", nombre: "Quebradita del patio", dato: "Original, tecnobanda", ritmo: "banda", voz: "clarinete", q: 0.21, n: 4, alza: 0, tono: AC("C"),
+    acordes: ACS("C C G7 G7 G7 G7 C C"),
+    mel: "79/.5 76/.5 72/.5 76/.5 79/1 84/1 83/.5 84/.5 83/.5 81/.5 79/2 77/.5 74/.5 71/.5 74/.5 77/1 83/1 81/.5 83/.5 81/.5 79/.5 77/2 79/.5 r/.5 79/.5 r/.5 77/.5 74/.5 71/1 77/.5 r/.5 77/.5 r/.5 76/.5 74/.5 71/1 72/.5 76/.5 79/.5 84/.5 83/.5 81/.5 79/.5 77/.5 76/1 79/1 72/1 r/1",
+    fin: { q: 0.22, alza: 0, acordes: ACS("F C G7 G7"), mel: "81/1 81/.5 84/.5 81/.5 77/.5 81/1 79/1 79/.5 84/.5 79/.5 76/.5 79/1 77/.5 76/.5 74/.5 71/.5 74/.5 77/.5 83/1 79/.5 81/.5 83/.5 79/.5 77/.5 74/.5 71/1 72/2" } },
+  { id: "corrido", grupo: "Mexicanas", nombre: "Corrido del compadre", dato: "Original, norteño", ritmo: "vals", voz: "acordeon", q: 0.24, n: 3, alza: 0, tono: AC("G"),
+    acordes: ACS("G G D7 D7 D7 D7 G G C C G G D7 D7 G G"),
+    mel: "71/1 74/1 71/1 67/2 71/1 69/1 72/1 69/1 66/3 69/1 72/1 74/1 78/2 76/1 74/1 71/1 74/1 79/3 76/1 79/1 76/1 72/2 76/1 74/1 79/1 74/1 71/3 72/1 76/1 74/1 72/1 69/1 66/1 67/3 67/1 r/2",
+    fin: { q: 0.3, alza: 0, acordes: ACS("C G D7 D7"), mel: "76/1 79/1 84/1 83/1 79/1 74/1 72/1 76/1 74/1 72/1 69/1 66/1 67/2" } },
+  { id: "tumbado", grupo: "Mexicanas", nombre: "Tumbado de la madrugada", dato: "Original, moderno con tuba", ritmo: "tumbado", voz: "trombon", q: 0.31, n: 3, alza: 0, tono: AC("Dm"),
+    acordes: ACS("Dm Dm Gm Gm A7 A7 Dm Dm"),
+    mel: "74/1.5 77/.5 81/1 77/3 79/1.5 77/.5 74/1 70/3 73/1.5 76/.5 79/1 81/1 79/1 76/1 77/1.5 76/.5 73/1 74/3",
+    fin: { q: 0.4, alza: 0, acordes: ACS("Gm Dm A7"), mel: "79/1 82/1 79/1 77/1 81/1 77/1 76/1 73/1 76/1 74/2" } },
+  { id: "son", grupo: "Mexicanas", nombre: "Son de los propósitos", dato: "Original, estilo mariachi", ritmo: "son", voz: "trompetas", q: 1 / 6, n: 6, alza: 0, tono: AC("G"),
+    acordes: ACS("G C D7 G G C D7 G"),
+    mel: "74/1 74/1 74/1 79/2 74/1 76/1 76/1 76/1 79/2 76/1 78/2 76/2 74/2 71/2 74/1 67/3 71/1 74/1 79/1 83/2 79/1 84/1 83/1 81/1 79/2 76/1 78/1 79/1 81/1 84/2 81/1 79/3 r/3",
+    fin: { q: 0.18, alza: 0, acordes: ACS("C G D7"), mel: "76/2 79/2 84/2 83/2 79/2 74/2 72/1 74/1 76/1 78/1 81/1 84/1 79/3" } },
+  { id: "ranchera", grupo: "Mexicanas", nombre: "Ranchera de las doce", dato: "Original, con mariachi", ritmo: "vals", voz: "trompetas", q: 0.25, n: 3, alza: 0, tono: AC("F"),
+    acordes: ACS("F F C7 C7 C7 C7 F F F F7 Bb Bb F C7 F F"),
+    mel: "77/2 76/1 77/1 81/2 79/2 77/1 76/3 76/2 74/1 76/1 79/2 77/2 76/1 72/3 81/2 79/1 81/1 84/2 82/2 81/1 79/1 77/1 74/1 77/1 81/1 84/1 82/1 79/1 76/1 77/3 77/1 r/2",
+    fin: { q: 0.28, alza: 0, acordes: ACS("Bb Bb F C7"), mel: "82/2 81/1 79/1 77/1 74/1 77/1 81/1 84/1 82/1 79/1 76/1 77/2" } },
+  { id: "polka", grupo: "Mexicanas", nombre: "Polka del adiós", dato: "Original, estilo norteño", ritmo: "polka", voz: "acordeon", q: 0.25, n: 4, alza: 0, tono: SOLM,
+    acordes: [SOLM, SOLM, RE7, RE7, RE7, RE7, SOLM, [RE7, SOLM]],
+    mel: "79/.5 78/.5 79/.5 83/.5 86/1 83/1 79/.5 78/.5 79/.5 83/.5 86/2 84/.5 83/.5 84/.5 81/.5 78/1 81/1 84/.5 83/.5 84/.5 81/.5 78/2 74/.5 78/.5 81/.5 84/.5 86/1 84/1 83/1 81/1 78/2 79/.5 81/.5 83/.5 84/.5 86/1 88/1 86/.5 84/.5 81/.5 78/.5 79/2",
+    fin: { q: 0.25, alza: 0, acordes: [DO, SOLM, RE7], mel: "88/1 84/1 88/1 91/1 86/1 83/1 86/2 84/.5 83/.5 81/.5 78/.5 74/.5 78/.5 81/.5 84/.5 79/2" } },
+  { id: "olas", grupo: "Mexicanas", nombre: "Sobre las olas", dato: "Vals de Juventino Rosas", ritmo: "vals", voz: "violin", q: 0.25, n: 3, alza: 0, tono: AC("C"),
+    acordes: ACS("C C C C C C G7 G7 G7 G7 G7 G7 G7 G7 C C C C C C C C7 F F F Dm C C G7 G7 C C"),
+    mel: "64/3 63/1 64/1 67/1 72/4 71/1 72/1 74/1 72/1 71/1 72/1 64/1 67/1 71/4 r/2 64/3 64/1 65/1 67/1 71/4 70/1 71/1 72/1 71/1 70/1 71/1 65/1 69/1 64/4 r/2 64/3 63/1 64/1 67/1 72/4 71/1 72/1 74/1 72/1 71/1 72/1 71/1 70/1 69/4 r/2 69/3 74/1 77/1 81/1 79/4 77/1 76/1 76/1 74/1 72/1 71/1 72/1 74/1 72/4 r/2",
+    fin: { q: 0.2, alza: 0, acordes: ACS("F Dm C C G7 G7"), mel: "69/3 74/1 77/1 81/1 79/4 77/1 76/1 76/1 74/1 72/1 71/1 72/1 74/1 72/2" } },
+  { id: "golondrina", grupo: "Mexicanas", nombre: "La golondrina", dato: "La de las despedidas", ritmo: "vals", voz: "trompetas", q: 0.25, n: 3, alza: 1, tono: AC("G"),
+    acordes: ACS("G G G G G D7 D7 D7 G G G G G D7 D7 D7"),
+    mel: "62/1 67/2 69/1 71/5 69/1 71/2 72/1 74/2 76/1 76/4.5 74/.5 72/.5 71/.5 69/2 62/1 67/2 69/1 71/5 74/.34 76/.33 74/.33 73/2 74/1 76/2 74/1 69/4.5 71/.5 72/.5 71/.5 69/2",
+    fin: { q: 0.25, alza: 0, acordes: ACS("C Cm G G D7"), mel: "76/2 76/1 72/2 69/1 71/3 71/2 74/1 72/2 66/1 67/2" } },
+  { id: "sonidera", grupo: "Fiesta", nombre: "Cumbia sonidera", dato: "Original, con teclado", ritmo: "cumbia", voz: "sinte", q: 0.56, n: 4, alza: 0, tono: AC("Em"),
+    acordes: ACS("Em Em Am B7"),
+    mel: "71/.5 76/.5 r/.5 76/.5 79/.5 78/.5 76/1 71/.5 76/.5 r/.5 76/.5 74/.5 72/.5 71/1 72/.5 76/.5 r/.5 76/.5 81/.5 79/.5 76/1 78/.5 75/.5 r/.5 71/.5 75/.5 78/.5 71/1",
+    fin: { q: 0.47, alza: 0, acordes: ACS("Am B7"), mel: "72/.5 76/.5 81/.5 76/.5 72/.5 76/.5 81/1 78/.5 75/.5 71/.5 75/.5 78/.5 81/.5 78/1 76/2" } },
+  { id: "mambo", grupo: "Fiesta", nombre: "Mambo de los abrazos", dato: "Original, con trompetas", ritmo: "salsa", voz: "trompetas", q: 0.3, n: 4, alza: 0, tono: AC("F"),
+    acordes: ACS("F F C7 C7 C7 C7 F F"),
+    mel: "77/.5 77/.5 r/.5 72/.5 77/.5 r/.5 81/1 79/.5 77/.5 r/.5 74/.5 72/1 r/1 76/.5 76/.5 r/.5 72/.5 76/.5 r/.5 79/1 82/.5 79/.5 r/.5 76/.5 72/1 r/1 82/.5 r/.5 82/.5 81/.5 79/.5 r/.5 76/1 79/.5 r/.5 79/.5 76/.5 72/.5 r/.5 70/1 69/.5 72/.5 77/.5 81/.5 84/1 81/.5 79/.5 77/1 r/.5 72/.5 77/1 r/1",
+    fin: { q: 0.3, alza: 0, acordes: ACS("Bb F C7"), mel: "82/1 r/.5 81/.5 82/1 86/1 84/1 r/.5 81/.5 77/1 81/1 79/.5 82/.5 79/.5 76/.5 74/.5 76/.5 79/.5 76/.5 77/2" } },
+  { id: "chacha", grupo: "Fiesta", nombre: "Chachachá del ponche", dato: "Original, con flauta", ritmo: "chacha", voz: "flauta", q: 0.48, n: 4, alza: 0, tono: AC("C"),
+    acordes: ACS("C Am Dm G7 C C7 F-G7 C"),
+    mel: "r/1 79/.5 76/.5 72/.5 74/.5 76/1 r/1 76/.5 72/.5 69/.5 71/.5 72/1 r/1 77/.5 74/.5 69/.5 72/.5 74/1 r/1 79/.5 77/.5 74/.5 71/.5 74/1 r/1 79/.5 76/.5 72/.5 76/.5 79/1 r/1 82/.5 79/.5 76/.5 79/.5 82/1 81/1 77/1 79/.5 77/.5 74/1 72/1 r/1 72/.5 72/.5 72/1",
+    fin: { q: 0.44, alza: 0, acordes: ACS("F-G7 C-G7"), mel: "81/.5 84/.5 81/.5 77/.5 79/.5 83/.5 79/.5 74/.5 76/.5 79/.5 76/.5 72/.5 74/.5 77/.5 74/.5 71/.5 72/2" } },
+  { id: "bachata", grupo: "Fiesta", nombre: "Bachata del abrazo", dato: "Original, con requinto", ritmo: "bachata", voz: "guitarra", q: 0.46, n: 4, alza: 0, tono: AC("Am"),
+    acordes: ACS("Am Am Dm Dm E7 E7 Am Am"),
+    mel: "76/.5 72/.5 69/.5 72/.5 76/.5 81/.5 76/1 74/.5 72/.5 71/.5 72/.5 69/2 77/.5 74/.5 69/.5 74/.5 77/.5 81/.5 77/1 76/.5 74/.5 72/.5 74/.5 69/2 76/.5 71/.5 68/.5 71/.5 76/.5 80/.5 76/1 74/.5 71/.5 68/.5 71/.5 74/1 76/1 72/.5 76/.5 81/.5 76/.5 72/.5 71/.5 72/1 69/1.5 r/2.5",
+    fin: { q: 0.44, alza: 0, acordes: ACS("Dm E7"), mel: "74/.5 77/.5 81/.5 77/.5 74/.5 77/.5 81/1 80/.5 76/.5 71/.5 76/.5 74/.5 71/.5 68/1 69/2" } },
+  { id: "disco", grupo: "Fiesta", nombre: "Pista de medianoche", dato: "Original, disco", ritmo: "disco", voz: "violin", q: 0.48, n: 4, alza: 0, tono: AC("Dm"),
+    acordes: ACS("Dm Dm Bb C Dm Dm Gm A7"),
+    mel: "74/.5 r/.5 77/.5 74/.5 81/1 79/.5 77/.5 74/.5 r/.5 77/.5 74/.5 72/1 74/1 82/.5 r/.5 81/.5 77/.5 74/1 77/1 79/.5 r/.5 76/.5 79/.5 84/1 79/1 81/.5 r/.5 77/.5 81/.5 86/1 84/.5 81/.5 77/.5 r/.5 74/.5 77/.5 81/1 77/1 79/.5 82/.5 79/.5 74/.5 70/1 74/1 73/.5 76/.5 79/.5 81/.5 79/.5 76/.5 73/1",
+    fin: { q: 0.46, alza: 0, acordes: ACS("Gm A7"), mel: "79/.5 82/.5 86/.5 82/.5 79/1 82/1 81/.5 79/.5 76/.5 73/.5 76/1 73/1 74/2" } },
+  { id: "ska", grupo: "Fiesta", nombre: "Ska de la cuadra", dato: "Original, para brincar", ritmo: "ska", voz: "trompetas", q: 0.36, n: 4, alza: 0, tono: AC("C"),
+    acordes: ACS("C Am F G7 C Am F-G7 C"),
+    mel: "72/.5 72/.5 76/.5 79/.5 84/1 79/1 81/.5 79/.5 76/.5 72/.5 76/1 r/1 77/.5 77/.5 81/.5 84/.5 81/1 77/1 79/.5 77/.5 74/.5 71/.5 74/1 r/1 72/.5 72/.5 76/.5 79/.5 84/1 88/1 84/.5 81/.5 79/.5 76/.5 81/1 r/1 81/.5 84/.5 81/.5 77/.5 79/.5 83/.5 79/.5 74/.5 72/1 r/.5 67/.5 72/1 r/1",
+    fin: { q: 0.31, alza: 0, acordes: ACS("F G7 C-G7"), mel: "77/.5 81/.5 84/.5 81/.5 77/1 81/1 79/.5 83/.5 86/.5 83/.5 79/1 83/1 84/.5 79/.5 76/.5 79/.5 83/.5 79/.5 74/.5 71/.5 72/2" } },
+  { id: "brindis", grupo: "Fiesta", nombre: "El brindis", dato: "De La traviata, de Verdi", ritmo: "vals", voz: "violin", q: 0.24, n: 3, alza: 1, tono: AC("Bb"),
+    acordes: ACS("Bb Bb Bb Bb Bb Bb F7 F7 Bb Bb Bb Bb Bb Bb Bb Bb F7 F7 Bb Bb F7 F7 Bb Bb F7 F7 F7 Bb"),
+    mel: "65/1 74/4 65/1 74/1 74/1 65/1 74/1 74/1 73/1 74/1 77/4 75/1 74/1 72/1 72/.5 71/.5 72/.5 74/.5 72/1 72/.5 71/.5 72/.5 74/.5 72/2 70/1 65/1 r/1 65/1 74/4 65/1 74/1 74/1 65/1 74/1 74/1 73/1 74/1 77/4 75/1 74/1 72/1 72/.5 71/.5 72/.5 74/.5 72/1 72/.5 71/.5 72/.5 74/.5 70/2 r/1 r/2 70/1 75/2 75/1 75/1 75/.5 74/.5 75/.5 77/.5 75/2 74/1 74/2 65/1 72/2 72/1 72/1 72/.5 71/.5 72/.5 74/.5 72/3 70/1 r/1",
+    fin: { q: 0.28, alza: 1, acordes: ACS("Bb Bb F7 F7"), mel: "74/1 77/4 75/1 74/1 72/1 72/.5 71/.5 72/.5 74/.5 72/1 72/.5 71/.5 72/.5 74/.5 70/2" } },
+  { id: "funiculi", grupo: "Fiesta", nombre: "Funiculì, funiculà", dato: "Napolitana, de 1880", ritmo: "son", voz: "trompetas", q: 0.155, n: 6, alza: 1, tono: AC("C"),
+    acordes: ACS("C C C C C-G7 C C-G7 C G7 G7 D7 G7 G7 G7 F C C C C7 F F C G7 C"),
+    mel: "79/1 84/8 84/1 83/2 83/1 79/2 79/1 81/2 81/1 76/3 76/5 76/1 74/2 72/1 72/8 76/1 74/2 72/1 72/5 r/1 83/3 81/1 r/2 83/3 81/1 r/2 84/2 83/1 81/2 84/1 83/4 r/2 83/3 81/1 r/2 83/3 81/1 r/2 84/2 83/1 81/2 84/1 79/1 r/1 76/1 76/2 76/1 76/2 76/1 76/2 76/1 76/2 76/1 76/2 76/1 76/2 76/1 76/2 76/1 84/6 86/2 84/1 81/2 84/1 79/1 r/1 76/1 76/2 77/1 79/2 77/1 76/2 74/1 72/2 r/3",
+    fin: { q: 0.16, alza: 0, acordes: ACS("F F C G7"), mel: "84/6 86/2 84/1 81/2 84/1 79/1 r/1 76/1 76/2 77/1 79/2 77/1 76/2 74/1 72/3" } },
+  { id: "tarantela", grupo: "Fiesta", nombre: "Tarantela", dato: "Tradicional napolitana", ritmo: "son", voz: "acordeon", q: 0.16, n: 6, alza: 3, tono: AC("Am"),
+    acordes: ACS("Am Am Dm Am E7 Am E7 Am C G7 G7 C C G7 G7 C Am-E7 Am-E7 Am-E7 Am Am-Dm C-Dm Am-E7 Am"),
+    mel: "81/2 81/1 76/2 76/1 81/2 81/1 76/2 76/1 76/2 76/1 77/2 77/1 77/1 79/1 77/1 77/2 76/1 76/1 77/1 76/1 76/2 74/1 74/1 76/1 74/1 74/2 72/1 72/1 74/1 72/1 72/2 71/1 72/2 71/1 69/3 76/2 77/1 79/2 79/1 81/2 79/1 77/2 76/1 74/2 76/1 77/2 77/1 79/2 77/1 76/2 74/1 72/2 76/1 79/2 79/1 81/2 79/1 77/2 76/1 74/2 76/1 77/1 79/1 77/1 76/2 74/1 72/3 69/2 71/1 72/1 71/1 72/1 74/1 72/1 71/1 72/1 71/1 72/1 74/1 72/1 71/1 72/1 71/1 69/1 68/1 69/1 71/1 69/3 69/2 71/1 72/1 71/1 72/1 74/1 72/1 74/1 76/1 74/1 76/1 77/1 76/1 74/1 72/1 71/1 69/1 68/1 69/1 71/1 69/3",
+    fin: { q: 0.18, alza: 3, acordes: ACS("Am-Dm C-Dm Am-E7"), mel: "69/2 71/1 72/1 71/1 72/1 74/1 72/1 74/1 76/1 74/1 76/1 77/1 76/1 74/1 72/1 71/1 69/1 68/1 69/1 71/1 69/3" } },
+  { id: "cancan", grupo: "Fiesta", nombre: "Can-can", dato: "Offenbach, el de las patadas", ritmo: "polka", voz: "campana", q: 0.25, n: 4, alza: 0, tono: AC("C"),
+    acordes: ACS("C-G7 C G7 C-G7 C-G7 C G7 C"),
+    mel: "72/2 74/.5 77/.5 76/.5 74/.5 79/1 79/1 79/.5 81/.5 76/.5 77/.5 74/1 74/1 74/.5 77/.5 76/.5 74/.5 72/.5 84/.5 83/.5 81/.5 79/.5 77/.5 76/.5 74/.5 72/2 74/.5 77/.5 76/.5 74/.5 79/1 79/1 79/.5 81/.5 76/.5 77/.5 74/1 74/1 74/.5 77/.5 76/.5 74/.5 72/.5 79/.5 74/.5 76/.5 72/1 r/1",
+    fin: { q: 0.25, alza: 0, acordes: ACS("C G7 C-G7"), mel: "79/1 79/1 79/.5 81/.5 76/.5 77/.5 74/1 74/1 74/.5 77/.5 76/.5 74/.5 72/.5 84/.5 83/.5 81/.5 79/.5 77/.5 76/.5 74/.5 72/2" } },
+  { id: "santos", grupo: "Fiesta", nombre: "La marcha de los santos", dato: "Tradicional de Nueva Orleans", ritmo: "banda", voz: "trompetas", q: 0.25, n: 4, alza: 3, tono: AC("G"),
+    acordes: ACS("G G G G G G D7 D7 G G7 C C G D7 G G"),
+    mel: "67/1 71/1 72/1 74/4 r/1 67/1 71/1 72/1 74/4 r/1 67/1 71/1 72/1 74/2 71/2 67/2 71/2 69/4 r/1 71/1 71/1 69/1 67/3 67/1 71/2 74/1 74/1 72/4 r/2 71/1 72/1 74/2 71/2 67/2 69/2 67/4 r/1",
+    fin: { q: 0.3, alza: 2, acordes: ACS("G D7"), mel: "71/1 72/1 74/2 71/2 67/2 69/2 67/2" } },
+  { id: "perreo", grupo: "Reguetón", nombre: "Perreo de las uvas", dato: "Original, para bailar", ritmo: "regueton", voz: "pluma", q: 0.64, n: 4, alza: 0, tono: AC("Am"),
+    acordes: ACS("Am Dm E7 Am"),
+    mel: "69/.75 72/.75 76/.5 r/.5 74/.5 72/1 74/.75 77/.75 74/.5 r/.5 72/.5 69/1 71/.75 74/.75 76/.5 r/.5 80/.5 76/.5 74/.5 72/.75 71/.75 69/1.5 r/1",
+    fin: { q: 0.6, alza: 0, acordes: ACS("Dm E7"), mel: "74/.5 77/.5 81/.5 77/.5 74/.5 77/.5 81/1 80/.5 76/.5 74/.5 71/.5 69/2" } },
+  { id: "fuego", grupo: "Reguetón", nombre: "Fuego a las doce", dato: "Original, con silbido", ritmo: "regueton", voz: "silbido", q: 0.63, n: 4, alza: 0, tono: AC("Em"),
+    acordes: ACS("Em C Am B7"),
+    mel: "r/.5 71/.5 71/.5 76/.5 79/.75 78/.75 76/.5 r/.5 72/.5 72/.5 76/.5 79/.75 76/.75 72/.5 r/.5 69/.5 72/.5 76/.5 81/.75 79/.75 76/.5 75/.75 78/.75 81/.5 78/1 75/1",
+    fin: { q: 0.6, alza: 0, acordes: ACS("C B7"), mel: "72/.5 76/.5 79/.5 76/.5 72/.5 76/.5 79/1 78/.5 75/.5 71/.5 75/.5 76/2" } },
+  { id: "amanezca", grupo: "Reguetón", nombre: "Hasta que amanezca", dato: "Original, de antro", ritmo: "regueton", voz: "sinte", q: 0.66, n: 4, alza: 0, tono: AC("Dm"),
+    acordes: ACS("Dm Bb C Am"),
+    mel: "81/.5 77/.5 74/.5 77/1 r/.5 76/.5 74/.5 82/.5 77/.5 74/.5 77/1 r/.5 74/.5 70/.5 79/.5 76/.5 72/.5 76/1 r/.5 74/.5 72/.5 76/.75 72/.75 69/.5 r/.5 72/.5 76/.5 r/.5",
+    fin: { q: 0.6, alza: 0, acordes: ACS("Bb A7"), mel: "70/.5 74/.5 77/.5 74/.5 82/.5 81/.5 77/1 76/.5 73/.5 76/.5 79/.5 74/2" } },
+  { id: "dembow", grupo: "Reguetón", nombre: "Dembow de la cuadra", dato: "Original, más rápido", ritmo: "regueton", voz: "trompetas", q: 0.52, n: 4, alza: 0, tono: AC("C"),
+    acordes: ACS("C G7 F G7"),
+    mel: "76/.5 76/.25 76/.25 79/.5 76/.5 72/1 r/.5 72/.5 74/.5 74/.25 74/.25 77/.5 74/.5 71/1 r/.5 71/.5 72/.5 72/.25 72/.25 77/.5 81/.5 79/1 r/.5 77/.5 79/.5 77/.5 74/.5 71/.5 74/.5 r/.5 67/.5 r/.5",
+    fin: { q: 0.55, alza: 0, acordes: ACS("F G7"), mel: "77/.5 77/.25 77/.25 81/.5 84/.5 81/.5 77/.5 81/1 79/.5 83/.5 86/.5 83/.5 84/2" } },
+  { id: "beso", grupo: "Reguetón", nombre: "Un beso a medianoche", dato: "Original, romántico", ritmo: "regueton", voz: "flauta", q: 0.7, n: 4, alza: 0, tono: AC("F"),
+    acordes: ACS("F C Dm Bb"),
+    mel: "72/.5 77/1 76/.5 77/.5 81/1 r/.5 79/.5 76/1 74/.5 76/.5 72/1 r/.5 74/.5 77/1 76/.5 77/.5 81/1 r/.5 82/.5 81/.5 77/.5 74/.5 76/.5 r/.5 77/.5 r/.5",
+    fin: { q: 0.62, alza: 0, acordes: ACS("Bb C7"), mel: "74/.5 77/.5 82/.5 81/.5 77/.5 74/.5 77/1 76/.5 79/.5 82/.5 79/.5 77/2" } },
   { id: "cumbia", grupo: "Fin de año", nombre: "Cumbia de las doce", dato: "Original, con acordeón", ritmo: "cumbia", voz: "acordeon", q: 0.5, n: 4, alza: 0, tono: LA,
     acordes: [LA, MI7, REm, [MI7, LA]],
     mel: "r/.5 69/.5 72/.5 76/.5 74/.5 72/.5 74/1 r/.5 68/.5 71/.5 74/.5 72/.5 71/.5 72/1 r/.5 69/.5 74/.5 77/.5 76/.5 74/.5 76/1 76/.5 74/.5 72/.5 71/.5 69/2",
@@ -154,42 +250,38 @@ export const CANCIONES = [
     acordes: ACS("Am F C G"),
     mel: "69/.5 72/.5 76/.5 81/.5 76/.5 72/.5 76/1 69/.5 72/.5 77/.5 81/.5 77/.5 72/.5 77/1 67/.5 72/.5 76/.5 79/.5 76/.5 72/.5 76/1 67/.5 71/.5 74/.5 79/.5 83/.5 79/.5 74/1",
     fin: { q: 0.46, alza: 0, acordes: ACS("Am-F G"), mel: "81/.5 76/.5 72/.5 76/.5 77/.5 81/.5 84/.5 81/.5 79/.5 83/.5 86/.5 83/.5 84/2" } },
-  { id: "cancan", grupo: "Fin de año", nombre: "Can-can", dato: "Offenbach, el de las patadas", ritmo: "polka", voz: "campana", q: 0.25, n: 4, alza: 0, tono: AC("C"),
-    acordes: ACS("C-G7 C G7 C-G7 C-G7 C G7 C"),
-    mel: "72/2 74/.5 77/.5 76/.5 74/.5 79/1 79/1 79/.5 81/.5 76/.5 77/.5 74/1 74/1 74/.5 77/.5 76/.5 74/.5 72/.5 84/.5 83/.5 81/.5 79/.5 77/.5 76/.5 74/.5 72/2 74/.5 77/.5 76/.5 74/.5 79/1 79/1 79/.5 81/.5 76/.5 77/.5 74/1 74/1 74/.5 77/.5 76/.5 74/.5 72/.5 79/.5 74/.5 76/.5 72/1 r/1",
-    fin: { q: 0.25, alza: 0, acordes: ACS("C G7 C-G7"), mel: "79/1 79/1 79/.5 81/.5 76/.5 77/.5 74/1 74/1 74/.5 77/.5 76/.5 74/.5 72/.5 84/.5 83/.5 81/.5 79/.5 77/.5 76/.5 74/.5 72/2" } },
-  { id: "santos", grupo: "Fin de año", nombre: "La marcha de los santos", dato: "Tradicional de Nueva Orleans", ritmo: "banda", voz: "trompetas", q: 0.25, n: 4, alza: 3, tono: AC("G"),
-    acordes: ACS("G G G G G G D7 D7 G G7 C C G D7 G G"),
-    mel: "67/1 71/1 72/1 74/4 r/1 67/1 71/1 72/1 74/4 r/1 67/1 71/1 72/1 74/2 71/2 67/2 71/2 69/4 r/1 71/1 71/1 69/1 67/3 67/1 71/2 74/1 74/1 72/4 r/2 71/1 72/1 74/2 71/2 67/2 69/2 67/4 r/1",
-    fin: { q: 0.3, alza: 2, acordes: ACS("G D7"), mel: "71/1 72/1 74/2 71/2 67/2 69/2 67/2" } },
-  { id: "dale", grupo: "Mexicanas", nombre: "Dale, dale, dale", dato: "La de romper la piñata, tradicional", ritmo: "vals", voz: "trompetas", q: 0.25, n: 3, alza: 2, tono: AC("C"), palmas: true,
-    acordes: ACS("F G7 C C F G7 C C F G7 C C F G7 C C C C C G7 G7 G7 G7 C C C G7 G7 G7 G7 G7 C"),
-    mel: "67/.5 64/.5 67/.5 64/.5 69/1 69/1.5 69/.5 71/1 71/1.5 67/.5 72/1 72/2.5 r/.5 67/.5 64/.5 67/.5 64/.5 69/1 69/1.5 69/.5 71/1 71/1.5 67/.5 72/1 72/2.5 r/.5 79/.5 76/.5 79/.5 76/.5 81/1 81/1.5 81/.5 83/1 83/1.5 79/.5 84/1 84/2.5 r/.5 79/.5 76/.5 79/.5 76/.5 81/1 81/1.5 81/.5 83/1 83/1.5 79/.5 84/1 84/2.5 r/.5 r/2 76/1 72/1.5 67/.5 76/1 72/1.5 67/.5 72/1 71/1 69/1 69/1 67/2 67/1 67/.5 67/.5 67/.5 67/.5 77/1 74/1.5 72/.5 71/1 69/1 71/1 74/1 72/2 67/.5 67/.5 67/.5 67/.5 67/.5 67/.5 76/1 72/2 67/.5 67/.5 67/.5 67/.5 67/.5 67/.5 77/1 74/2 67/.5 67/.5 67/.5 67/.5 67/.5 67/.5 77/.5 77/.5 74/.5 74/.5 71/.5 71/.5 69/2 71/1 72/1",
-    fin: { q: 0.19, alza: 2, acordes: ACS("F G7 C C F G7"), mel: "67/.5 64/.5 67/.5 64/.5 69/1 69/1.5 69/.5 71/1 71/1.5 67/.5 72/1 72/2.5 r/.5 67/.5 64/.5 67/.5 64/.5 69/1 69/1.5 69/.5 71/1 71/1.5 67/.5 72/2" } },
-  { id: "olas", grupo: "Mexicanas", nombre: "Sobre las olas", dato: "Vals de Juventino Rosas", ritmo: "vals", voz: "violin", q: 0.25, n: 3, alza: 0, tono: AC("C"),
-    acordes: ACS("C C C C C C G7 G7 G7 G7 G7 G7 G7 G7 C C C C C C C C7 F F F Dm C C G7 G7 C C"),
-    mel: "64/3 63/1 64/1 67/1 72/4 71/1 72/1 74/1 72/1 71/1 72/1 64/1 67/1 71/4 r/2 64/3 64/1 65/1 67/1 71/4 70/1 71/1 72/1 71/1 70/1 71/1 65/1 69/1 64/4 r/2 64/3 63/1 64/1 67/1 72/4 71/1 72/1 74/1 72/1 71/1 72/1 71/1 70/1 69/4 r/2 69/3 74/1 77/1 81/1 79/4 77/1 76/1 76/1 74/1 72/1 71/1 72/1 74/1 72/4 r/2",
-    fin: { q: 0.2, alza: 0, acordes: ACS("F Dm C C G7 G7"), mel: "69/3 74/1 77/1 81/1 79/4 77/1 76/1 76/1 74/1 72/1 71/1 72/1 74/1 72/2" } },
-  { id: "golondrina", grupo: "Mexicanas", nombre: "La golondrina", dato: "La de las despedidas", ritmo: "vals", voz: "trompetas", q: 0.25, n: 3, alza: 1, tono: AC("G"),
-    acordes: ACS("G G G G G D7 D7 D7 G G G G G D7 D7 D7"),
-    mel: "62/1 67/2 69/1 71/5 69/1 71/2 72/1 74/2 76/1 76/4.5 74/.5 72/.5 71/.5 69/2 62/1 67/2 69/1 71/5 74/.34 76/.33 74/.33 73/2 74/1 76/2 74/1 69/4.5 71/.5 72/.5 71/.5 69/2",
-    fin: { q: 0.25, alza: 0, acordes: ACS("C Cm G G D7"), mel: "76/2 76/1 72/2 69/1 71/3 71/2 74/1 72/2 66/1 67/2" } },
-  { id: "cucaracha", grupo: "Mexicanas", nombre: "La cucaracha", dato: "Corrido tradicional", ritmo: "polka", voz: "trompetas", q: 0.25, n: 4, alza: 1.5, tono: AC("F"),
-    acordes: ACS("F F F C7 C7 C7 C7 F F F F C7 C7 C7 C7 F"),
-    mel: "60/.5 60/.5 60/.5 65/1.5 69/1 60/.5 60/.5 60/.5 65/1.5 69/1.5 r/1 r/.5 65/1 65/.5 64/.5 64/.5 62/.5 62/.5 60/2 r/.5 60/.5 60/.5 60/.5 64/1.5 67/1 60/.5 60/.5 60/.5 64/1.5 67/1.5 r/1 r/.5 72/1 74/.5 72/.5 70/.5 69/.5 67/.5 69/1.5 65/1.5 r/1 r/.5 60/1 60/.5 65/.5 65/.5 69/.5 69/.5 72/1.5 69/2.5 r/.5 72/1 74/.5 72/.5 70/.5 69/.5 72/.5 70/1.5 67/2.5 r/.5 60/1 60/.5 64/.5 64/.5 67/.5 67/.5 70/1.5 67/2.5 r/.5 72/1 74/.5 72/.5 70/.5 69/.5 67/.5 69/1.5 65/1",
-    fin: { q: 0.3, alza: 1.5, acordes: ACS("C7 C7"), mel: "60/.5 60/.5 60/.5 64/1.5 67/1.5 r/1 r/.5 72/1 74/.5 72/.5 70/.5 69/.5 67/.5 65/2" } },
-  { id: "polka", grupo: "Mexicanas", nombre: "Polka del adiós", dato: "Original, estilo norteño", ritmo: "polka", voz: "acordeon", q: 0.25, n: 4, alza: 0, tono: SOLM,
-    acordes: [SOLM, SOLM, RE7, RE7, RE7, RE7, SOLM, [RE7, SOLM]],
-    mel: "79/.5 78/.5 79/.5 83/.5 86/1 83/1 79/.5 78/.5 79/.5 83/.5 86/2 84/.5 83/.5 84/.5 81/.5 78/1 81/1 84/.5 83/.5 84/.5 81/.5 78/2 74/.5 78/.5 81/.5 84/.5 86/1 84/1 83/1 81/1 78/2 79/.5 81/.5 83/.5 84/.5 86/1 88/1 86/.5 84/.5 81/.5 78/.5 79/2",
-    fin: { q: 0.25, alza: 0, acordes: [DO, SOLM, RE7], mel: "88/1 84/1 88/1 91/1 86/1 83/1 86/2 84/.5 83/.5 81/.5 78/.5 74/.5 78/.5 81/.5 84/.5 79/2" } },
-  { id: "son", grupo: "Mexicanas", nombre: "Son de los propósitos", dato: "Original, estilo mariachi", ritmo: "son", voz: "trompetas", q: 1 / 6, n: 6, alza: 0, tono: AC("G"),
-    acordes: ACS("G C D7 G G C D7 G"),
-    mel: "74/1 74/1 74/1 79/2 74/1 76/1 76/1 76/1 79/2 76/1 78/2 76/2 74/2 71/2 74/1 67/3 71/1 74/1 79/1 83/2 79/1 84/1 83/1 81/1 79/2 76/1 78/1 79/1 81/1 84/2 81/1 79/3 r/3",
-    fin: { q: 0.18, alza: 0, acordes: ACS("C G D7"), mel: "76/2 79/2 84/2 83/2 79/2 74/2 72/1 74/1 76/1 78/1 81/1 84/1 79/3" } },
-  { id: "ranchera", grupo: "Mexicanas", nombre: "Ranchera de las doce", dato: "Original, con mariachi", ritmo: "vals", voz: "trompetas", q: 0.25, n: 3, alza: 0, tono: AC("F"),
-    acordes: ACS("F F C7 C7 C7 C7 F F F F7 Bb Bb F C7 F F"),
-    mel: "77/2 76/1 77/1 81/2 79/2 77/1 76/3 76/2 74/1 76/1 79/2 77/2 76/1 72/3 81/2 79/1 81/1 84/2 82/2 81/1 79/1 77/1 74/1 77/1 81/1 84/1 82/1 79/1 76/1 77/3 77/1 r/2",
-    fin: { q: 0.28, alza: 0, acordes: ACS("Bb Bb F C7"), mel: "82/2 81/1 79/1 77/1 74/1 77/1 81/1 84/1 82/1 79/1 76/1 77/2" } },
+  { id: "azotea", grupo: "Fin de año", nombre: "Luces en la azotea", dato: "Original, tranquila con guitarra", ritmo: "guitarra", voz: "guitarra", q: 0.6, n: 4, alza: 0, tono: AC("G"),
+    acordes: ACS("G Bm C Cm G Am D7 D7"),
+    mel: "71/1.5 74/.5 79/1 78/1 78/1.5 74/.5 71/2 72/1 76/1 79/1.5 76/.5 75/1.5 72/.5 67/2 74/1 71/1 67/1 71/1 72/1.5 71/.5 69/2 66/1 69/1 72/1 74/1 71/.5 72/.5 69/3",
+    fin: { q: 0.6, alza: 0, acordes: ACS("C D7"), mel: "72/1 76/1 79/1 76/1 74/1 66/1 67/2" } },
+  { id: "auld", grupo: "Año nuevo", nombre: "Auld Lang Syne", dato: "La del brindis de las doce", ritmo: "polka", voz: "campana", q: 1 / 3, n: 4, alza: 1, tono: FA7,
+    acordes: [FA7, DO7, FA7, SIb, FA7, DO7, [SIb, DO7], FA7],
+    mel: "60/1 65/1.5 65/.5 65/1 69/1 67/1.5 65/.5 67/1 69/1 65/1.5 65/.5 69/1 72/1 74/3 74/1 72/1.5 69/.5 69/1 65/1 67/1.5 65/.5 67/1 69/1 65/1.5 62/.5 62/1 60/1 65/3",
+    fin: { q: 0.27, alza: 1, acordes: [FA7, DO7, [SIb, DO7]], mel: "74/1 72/1.5 69/.5 69/1 65/1 67/1.5 65/.5 67/1 69/1 65/1.5 62/.5 62/1 60/1 65/2" } },
+  { id: "alegria", grupo: "Año nuevo", nombre: "Himno a la alegría", dato: "Beethoven, Novena sinfonía", ritmo: "polka", voz: "campana", q: 1 / 3, n: 4, alza: 0, tono: AC("C"),
+    acordes: ACS("C G7 C C-G7 C G7 C G7-C"),
+    mel: "76/1 76/1 77/1 79/1 79/1 77/1 76/1 74/1 72/1 72/1 74/1 76/1 76/1.5 74/.5 74/2 76/1 76/1 77/1 79/1 79/1 77/1 76/1 74/1 72/1 72/1 74/1 76/1 74/1.5 72/.5 72/2",
+    fin: { q: 0.34, alza: 0, acordes: ACS("G7 C G7"), mel: "79/1 77/1 76/1 74/1 72/1 72/1 74/1 76/1 74/1.5 72/.5 72/2" } },
+  { id: "companero", grupo: "Año nuevo", nombre: "Es un buen compañero", dato: "La de los brindis", ritmo: "son", voz: "campana", q: 1 / 6, n: 6, alza: 1, tono: AC("G"),
+    acordes: ACS("G C-G D7 G G C-G G-D7 G G-C G G-C G G C-G G-D7 G"),
+    mel: "67/1 71/2 71/1 71/1 69/1 71/1 72/3 71/2 71/1 69/2 69/1 69/1 67/1 69/1 71/3 67/2 67/1 71/2 71/1 71/1 69/1 71/1 72/3 71/2 74/1 71/2 67/1 69/1 67/1 69/1 67/3 67/2 74/1 74/2 71/1 76/2 76/1 74/3 74/2 74/1 74/2 71/1 76/2 76/1 74/3 74/2 67/1 71/2 71/1 71/1 69/1 71/1 72/3 71/2 74/1 71/2 67/1 69/1 67/1 69/1 67/3 67/2",
+    fin: { q: 0.18, alza: 1, acordes: ACS("G C-G G-D7"), mel: "67/1 71/2 71/1 71/1 69/1 71/1 72/3 71/2 74/1 71/2 67/1 69/1 67/1 69/1 67/3" } },
+  { id: "radetzky", grupo: "Año nuevo", nombre: "Marcha Radetzky", dato: "Strauss, la de aplaudir", ritmo: "banda", voz: "clarinete", q: 0.29, n: 4, alza: 1, tono: AC("D"), palmas: true,
+    acordes: ACS("D D D D A7 D A7 A7 D D D D E7 E7 A7 D"),
+    mel: "78/.5 77/.5 78/.5 r/.5 78/.5 77/.5 78/.5 r/.5 78/.5 77/.5 78/.5 r/.5 76/.5 r/.5 74/.5 r/.5 78/.5 77/.5 78/.5 r/.5 78/.5 77/.5 78/.5 r/.5 78/.5 77/.5 78/.5 r/.5 83/.5 r/.5 81/.5 r/.5 81/.5 78/.5 79/.5 r/.5 83/.5 r/.5 81/.5 r/.5 81/.5 76/.5 78/.5 r/.5 83/.5 r/.5 81/.5 r/.5 81/.5 78/.5 76/.5 r/.5 85/1 74/.5 r/.5 83/1 76/.5 r/.5 81/.5 80/.5 81/.5 83/.5 81/.5 79/.5 78/.5 r/.5 78/.5 77/.5 78/.5 r/.5 78/.5 77/.5 78/.5 r/.5 76/.5 r/.5 74/.5 r/.5 78/.5 77/.5 78/.5 r/.5 78/.5 77/.5 78/.5 r/.5 78/.5 77/.5 78/.5 r/.5 83/.5 r/.5 81/.5 r/.5 81/.5 78/.5 80/.5 r/.5 90/.5 r/.5 88/2 r/1 88/.5 r/.5 86/2 85/1.5 83/.5 81/.5 79/.5 78/.5 76/.5 74/1 74/1 74/1",
+    fin: { q: 0.28, alza: 1, acordes: ACS("D D A7"), mel: "78/.5 77/.5 78/.5 r/.5 78/.5 77/.5 78/.5 r/.5 78/.5 77/.5 78/.5 r/.5 83/.5 r/.5 81/.5 r/.5 81/.5 78/.5 85/1.5 83/.5 81/.5 79/.5 78/.5 76/.5 74/2" } },
+  { id: "danubio", grupo: "Año nuevo", nombre: "Danubio azul", dato: "Vals de Strauss", ritmo: "vals", voz: "campana", q: 1 / 3, n: 3, alza: 1, tono: DO,
+    acordes: [DO, DO, DO, DO, DO, DO, SOL7, SOL7, SOL7, SOL7, SOL7, SOL7, SOL7, SOL7, DO, DO],
+    mel: "60/1 60/1 64/1 67/1 67/1 r/1 79/1 79/1 r/1 76/1 76/1 r/1 60/1 60/1 64/1 67/1 67/1 r/1 79/1 79/1 r/1 77/1 77/1 r/1 59/1 59/1 62/1 69/1 69/1 r/1 81/1 81/1 r/1 77/1 77/1 r/1 59/1 59/1 62/1 69/1 69/1 r/1 81/1 81/1 r/1 76/1 76/1 r/1",
+    fin: { q: 0.28, alza: 1, acordes: [DO, DO, REm, SOL7], mel: "66/1 67/2 76/1 72/2 64/1 62/2 69/1 67/2 60/1 72/2" } },
+  { id: "patines", grupo: "Año nuevo", nombre: "Los patinadores", dato: "Vals de Waldteufel", ritmo: "vals", voz: "violin", q: 0.25, n: 3, alza: 0, tono: AC("G"),
+    acordes: ACS("G G D7 D7 D7 D7 G G Em Em Am Am D7 D7 G D7"),
+    mel: "71/3 74/2 76/1 76/6 72/3 76/2 78/1 78/6 81/3 79/2 71/1 74/3 72/2 71/1 71/3 69/3 67/1 76/1 74/1 72/1 71/1 69/1",
+    fin: { q: 0.2, alza: 0, acordes: ACS("Em Em Am Am D7 D7"), mel: "81/3 79/2 71/1 74/3 72/2 71/1 71/3 69/3 67/2" } },
+  { id: "galan", grupo: "Año nuevo", nombre: "Nos Galan", dato: "Nochevieja en Gales, siglo XVIII", ritmo: "polka", voz: "campana", q: 1 / 3, n: 4, alza: 0, tono: DO,
+    acordes: [DO, DO, [SOL, DO], [SOL, DO], SOL, [DO, SOL], [DO, RE], [RE, SOL]],
+    mel: "79/1.5 77/.5 76/1 74/1 72/1 74/1 76/1 72/1 74/.5 76/.5 77/.5 74/.5 76/1.5 74/.5 72/1 71/1 72/2 74/1.5 76/.5 77/1 74/1 76/1.5 77/.5 79/1 74/1 76/.5 78/.5 79/1 81/.5 83/.5 84/1 83/1 81/1 79/2",
+    fin: { q: 0.25, alza: 0, acordes: [DO, DO, [FA, DO], [SOL, SOL]], mel: "79/1.5 77/.5 76/1 74/1 72/1 74/1 76/1 72/1 81/.5 81/.5 81/.5 81/.5 79/1.5 77/.5 76/1 74/1 72/2" } },
   { id: "navidad", grupo: "Navidad", nombre: "Navideñas", dato: "Jingle Bells y feliz año" },
   { id: "noche", grupo: "Navidad", nombre: "Noche de paz", dato: "Villancico de 1818", ritmo: "vals", voz: "campana", q: 0.25, n: 3, alza: 0, tono: AC("C"),
     acordes: ACS("C C C C G7 G7 C C F F C C F F C C G7 G7 C C C G7 C C"),
@@ -210,6 +302,11 @@ const sax = soplo([[1, 0.5], [2, 0.5], [3, 0.38], [4, 0.26], [5, 0.17], [6, 0.13
 const violin = soplo([[1, 0.55], [2, 0.36], [3, 0.28], [4, 0.2], [5, 0.16], [6, 0.1], [8, 0.06]], 0.05, 0.008, 1.004);
 const sinte = soplo([[1, 0.6], [2, 0.32], [3, 0.24], [4, 0.17], [5, 0.13], [6, 0.1], [7, 0.08]], 0.006, 0, 1.009);
 const tuba = (p, t, m, dur, v) => soplo([[1, 0.95], [2, 0.42], [3, 0.2], [4, 0.09]], 0.02, 0)(p, t, m, dur, v, 0);
+const flauta = soplo([[1, 0.95], [2, 0.16], [3, 0.05]], 0.035, 0.007), silbido = soplo([[1, 1]], 0.03, 0.011);
+const trombon = soplo([[1, 0.6], [2, 0.5], [3, 0.4], [4, 0.28], [5, 0.18], [6, 0.12], [7, 0.08]], 0.03, 0.005);
+// Cuerda pulsada: un ruidito que da vueltas y se va apagando.
+const guitarra = (p, t, m, v, l = 0, dur = 1.5) => { const N = Math.max(8, Math.round(HZ / nota(m))), r = ruido(70 + m), c = new Float32Array(N); let h = 0; for (let k = 0; k < N; k++) { h += (r() - h) * 0.5; c[k] = h; } p.poner(t, dur, v * 2.6, l, (u, k) => { const i = k % N, x = c[i]; c[i] = 0.4985 * (x + c[(i + 1) % N]); return x * Math.min(1, (dur - u) * 8); }); };
+const rasgueo = (p, t, ac, v, l = 0, dur = 1.2) => [ac[0] + 12, ...ac.slice(1)].forEach((m, i) => guitarra(p, t + i * 0.012, m, v, l, dur));
 const bombo = (p, t, v) => { let a = 0; p.poner(t, 0.26, v, 0, (u) => { a += (TAU * (46 + 120 * Math.exp(-u * 32))) / HZ; return Math.sin(a) * Math.exp(-u * 13); }); };
 const platillo = (p, t, v, largo = 0.05, s = 3) => { const r = ruido(40 + s); let h = 0; p.poner(t, largo, v, 0.25, (u) => { const x = r(); h += (x - h) * 0.7; return (x - h) * Math.exp((-u * 4) / largo); }); };
 const palmada = (p, t, v) => { const r = ruido(61); let h = 0; p.poner(t, 0.16, v, 0.05, (u) => { const x = r(); h += (x - h) * 0.45; return (x - h * 0.4) * Math.exp(-u * 26) * (u < 0.03 ? 0.4 + 0.6 * ((u * 100) % 1 < 0.5) : 1); }); };
@@ -242,6 +339,33 @@ function acompanar(p, t, q, c, ac) {
     for (const b of [0, 1, 1.5, 2.5, 3.5]) { const a = en(b); marimba(p, t + b * q, a[1] + 12, 0.09, -0.35); marimba(p, t + b * q, a[2] + 12, 0.075, -0.2); marimba(p, t + b * q, a[3], 0.09, -0.35); }
     for (let b = 0; b < 4; b++) cencerro(p, t + b * q, b % 2 ? 0.05 : 0.09); for (let i = 0; i < 8; i++) platillo(p, t + i * q * 0.5, i % 2 ? 0.07 : 0.11, 0.04, i);
     for (const [b, f] of [[1, 330], [3, 200], [3.5, 200]]) tambor(p, t + b * q, 0.3, f);
+  } else if (c.ritmo === "regueton") { // bombo parejo y la caja en el "tum-pa-tum-pa"
+    for (let b = 0; b < 4; b++) { bombo(p, t + b * q, 0.5); platillo(p, t + b * q, 0.07, 0.04, b); platillo(p, t + (b + 0.5) * q, 0.1, 0.05, b); }
+    for (const [b, v] of [[0.75, 0.3], [1.5, 0.36], [2.75, 0.3], [3.5, 0.36]]) { caja(p, t + b * q, v); palmada(p, t + b * q, v * 0.45); }
+    for (const [b, l] of [[0, 0.7], [0.75, 0.6], [1.5, 0.45], [2, 0.7], [2.75, 0.6], [3.5, 0.4]]) tuba(p, t + b * q, bajoDe(en(b)), l * q, 0.22);
+    for (const b of [0.5, 1.5, 2.5, 3.5]) for (const m of en(b).slice(1)) marimba(p, t + b * q, m, 0.075, b % 2 > 1 ? 0.35 : -0.35);
+  } else if (c.ritmo === "disco") {
+    for (let b = 0; b < 4; b++) { bombo(p, t + b * q, 0.58); platillo(p, t + (b + 0.5) * q, 0.24, 0.13, b); for (const x of [0.25, 0.75]) platillo(p, t + (b + x) * q, 0.07, 0.03, b); bajo(p, t + b * q, bajoDe(en(b)), 0.34); bajo(p, t + (b + 0.5) * q, bajoDe(en(b)) + 12, 0.3); }
+    for (const b of [1, 3]) { palmada(p, t + b * q, 0.36); caja(p, t + b * q, 0.2); } for (const b of [0.75, 1.5, 2.75, 3.5]) for (const m of en(b).slice(1)) guitarra(p, t + b * q, m + 12, 0.07, -0.4, 0.22);
+  } else if (c.ritmo === "chacha") {
+    for (const b of [0, 2]) { guiro(p, t + b * q, q * 0.8, 0.2); guiro(p, t + (b + 1) * q, q * 0.3, 0.17); guiro(p, t + (b + 1.5) * q, q * 0.3, 0.17); }
+    for (let b = 0; b < 4; b++) cencerro(p, t + b * q, 0.08); for (const [b, f] of [[1, 330], [3, 220], [3.5, 220]]) tambor(p, t + b * q, 0.3, f);
+    bajo(p, t, bajoDe(par[0]), 0.42); bajo(p, t + 1.5 * q, bajoDe(par[0]) + 7, 0.3); bajo(p, t + 2 * q, bajoDe(par[1]), 0.4); bajo(p, t + 3 * q, bajoDe(par[1]) + 7, 0.34);
+    for (const b of [0.5, 1.5, 2.5, 3.5]) for (const m of en(b).slice(1)) marimba(p, t + b * q, m + 12, 0.075, -0.3);
+  } else if (c.ritmo === "bachata") {
+    for (let i = 0; i < 8; i++) { tambor(p, t + i * q * 0.5, i % 2 ? 0.1 : 0.17, i === 6 ? 180 : 420); guiro(p, t + i * q * 0.5, q * 0.2, i % 2 ? 0.09 : 0.14); guitarra(p, t + i * q * 0.5, en(i * 0.5)[1 + [0, 1, 2, 1][i % 4]], 0.1, -0.35, 0.7); }
+    tambor(p, t + 3 * q, 0.36, 170); bajo(p, t, bajoDe(par[0]), 0.44); bajo(p, t + 2 * q, bajoDe(par[1]) + 7, 0.34); bajo(p, t + 3 * q, bajoDe(par[1]), 0.42);
+  } else if (c.ritmo === "ska") {
+    for (let b = 0; b < 4; b++) { bajo(p, t + b * q, bajoDe(en(b)) + [0, 4, 7, 9][b], 0.4); platillo(p, t + b * q, 0.08, 0.04, b); platillo(p, t + (b + 0.5) * q, 0.13, 0.06, b); for (const m of en(b).slice(1)) { guitarra(p, t + (b + 0.5) * q, m + 12, 0.11, -0.3, 0.16); marimba(p, t + (b + 0.5) * q, m, 0.08, 0.3); } }
+    bombo(p, t, 0.42); bombo(p, t + 2 * q, 0.42); for (const b of [1, 3]) caja(p, t + b * q, 0.32);
+  } else if (c.ritmo === "tumbado") { // tres por cuatro con requinto y tuba
+    tuba(p, t, bajoDe(ac), q * 0.8, 0.4); tuba(p, t + 1.5 * q, bajoDe(ac) + 7, q * 0.4, 0.26); tuba(p, t + 2 * q, bajoDe(ac) + 12, q * 0.7, 0.3);
+    for (let i = 0; i < 6; i++) guitarra(p, t + i * q * 0.5, ac[1 + [0, 1, 2, 1, 2, 1][i]] + (i === 4 ? 12 : 0), 0.13, i % 2 ? 0.35 : -0.35, 0.8);
+    for (const b of [1, 2]) rasgueo(p, t + b * q, ac, 0.06, 0.1, 0.3);
+  } else if (c.ritmo === "guitarra") { // tranquila: dedos y nada más
+    guitarra(p, t, ac[0] + 12, 0.26, -0.1, 2.2); guitarra(p, t + 2 * q, ac[0] + 19, 0.17, -0.1, 1.6);
+    for (let i = 1; i < 8; i++) guitarra(p, t + i * q * 0.5, ac[1 + [0, 0, 1, 2, 1, 0, 1, 2][i]], i % 2 ? 0.12 : 0.15, i % 2 ? -0.4 : -0.15, 1.6);
+    cascabel(p, t + q, 0.03, 1); cascabel(p, t + 3 * q, 0.04, 3);
   } else if (c.ritmo === "rock") {
     for (let i = 0; i < 8; i++) { bajo(p, t + i * q * 0.5, bajoDe(ac) + [0, 0, 4, 4, 7, 7, 9, 7][i], i % 2 ? 0.26 : 0.4); platillo(p, t + i * q * 0.5, i % 2 ? 0.07 : 0.12, 0.05, i); }
     bombo(p, t, 0.5); bombo(p, t + 2 * q, 0.5); bombo(p, t + 2.5 * q, 0.34); for (const b of [1, 3]) { caja(p, t + b * q, 0.36); palmada(p, t + b * q, 0.16); for (const m of ac.slice(1)) marimba(p, t + b * q, m + 12, 0.06, -0.3); }
@@ -260,6 +384,11 @@ function cantar(p, t, q, c, a, m, l) {
   else if (c.voz === "clarinete") { clarinete(p, t, m, d, 0.2, 0.2); clarinete(p, t, s, d, 0.13, -0.25); if (l >= 1) trompeta(p, t, m, d, 0.045, 0.4); }
   else if (c.voz === "sax") { sax(p, t, m, d, 0.15, 0.1); sax(p, t, m - 12, d, 0.08, -0.2); if (l >= 1) trompeta(p, t, s, d, 0.05, 0.35); }
   else if (c.voz === "violin") { violin(p, t, m, Math.min(l * q * 0.95, 2.2), 0.15, 0.2); violin(p, t, s, Math.min(l * q * 0.95, 2.2), 0.075, -0.3); campana(p, t, m + 12, 0.07, 0); }
+  else if (c.voz === "guitarra") { guitarra(p, t, m, 0.34, 0.2, Math.min(2, d + 0.7)); guitarra(p, t + 0.012, s, 0.15, -0.2, Math.min(2, d + 0.5)); if (c.ritmo === "guitarra") flauta(p, t, m, d, 0.045, 0.3); else marimba(p, t, m, 0.1, 0.2); }
+  else if (c.voz === "pluma") { marimba(p, t, m, 0.2, 0.15); marimba(p, t, m + 12, 0.09, -0.3); sinte(p, t, m, Math.min(d, 0.22), 0.085, 0.1); sinte(p, t + q * 0.75, m, 0.1, 0.03, -0.5); }
+  else if (c.voz === "silbido") { silbido(p, t, m + 12, d, 0.13, 0.15); silbido(p, t + q * 0.75, m + 12, d * 0.6, 0.035, -0.5); marimba(p, t, m, 0.1, -0.2); }
+  else if (c.voz === "flauta") { flauta(p, t, m, d, 0.2, 0.15); flauta(p, t, s, d, 0.07, -0.3); marimba(p, t, m, 0.07, 0.1); }
+  else if (c.voz === "trombon") { trombon(p, t, m - 12, d, 0.2, 0.15); trombon(p, t, s - 12, d, 0.12, -0.2); }
   else if (c.voz === "sinte") { sinte(p, t, m, d, 0.13, 0.2); sinte(p, t + q * 0.25, m + 12, d * 0.5, 0.05, -0.45); }
   else if (c.voz === "acordeon") { acordeon(p, t, m, d, 0.13, 0.15); acordeon(p, t, s, d, 0.06, -0.25); }
   else { campana(p, t, m + 12, 0.17, -0.2); trompeta(p, t, m, d, 0.11, 0.25); if (l >= 1) trompeta(p, t, s, d, 0.05, -0.3); }
@@ -276,7 +405,7 @@ function tramo(p, t, c, x, hasta, desde = -9) {
 function cerrarCancion(p, f, c) {
   const x = c.fin, { notas, largo } = leerMel(x.mel), total = (largo - notas[notas.length - 1][2]) * x.q, t = f - total, ult = notas[notas.length - 1][1], a = c.tono, raiz = a[0] > 47 ? a[0] - 12 : a[0];
   tramo(p, t, c, { ...x, mel: x.mel.split(" ").slice(0, -1).join(" ") }, f);
-  const golpe = (u, d, v) => { cantar(p, u, 1, c, a, ult, d); for (const m of a.slice(1)) { trompeta(p, u, m + 12, d, 0.05 * v, 0); campana(p, u, m + 24, 0.07 * v); } bajo(p, u, raiz, 0.5); caja(p, u, 0.28); };
+  const quieta = c.ritmo === "guitarra", golpe = (u, d, v) => { if (quieta) { rasgueo(p, u, a, 0.17 * v, 0, 1.6); guitarra(p, u, ult, 0.3, 0.1, 1.6); return; } cantar(p, u, 1, c, a, ult, d); for (const m of a.slice(1)) { trompeta(p, u, m + 12, d, 0.05 * v, 0); campana(p, u, m + 24, 0.07 * v); } bajo(p, u, raiz, 0.5); caja(p, u, 0.28); };
   golpe(f, 0.5, 1); for (let i = 0; i < 6; i++) cascabel(p, f + i * 0.08, 0.16 - i * 0.02, i); bajo(p, f + 0.52, raiz + 7, 0.4); golpe(f + 0.78, 0.3, 1.2);
   return t;
 }
@@ -335,7 +464,7 @@ let obrero, turno = 0; const pendientes = new Map();
 export function pedirPista(tipo, ...args) {
   if (obrero === undefined) {
     try {
-      obrero = new Worker(new URL("./sonido-obrero.js?v=10", import.meta.url), { type: "module" });
+      obrero = new Worker(new URL("./sonido-obrero.js?v=11", import.meta.url), { type: "module" });
       obrero.onmessage = ({ data }) => { pendientes.get(data.n)?.ok(data.pista); pendientes.delete(data.n); };
       obrero.onerror = () => { obrero = null; for (const q of pendientes.values()) q.ok(fabricar(q.tipo, q.args)); pendientes.clear(); };
     } catch { obrero = null; }
