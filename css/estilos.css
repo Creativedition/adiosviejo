@@ -21,7 +21,8 @@ h1, h2, h3 { font-family: Chicle, Rubik, sans-serif; font-weight: 400; line-heig
 #arriba button { pointer-events: auto; }
 .redondo { width: 44px; height: 44px; border-radius: 50%; display: grid; place-items: center; background: var(--papel); color: var(--tinta); }
 [data-modo="editar"] #volver, [data-modo="final"] #volver { display: none; }
-[data-modo="jugar"] h1, [data-modo="final"] #arriba h1 { visibility: hidden; }
+[data-modo="final"] #arriba h1 { visibility: hidden; }
+[data-modo="jugar"] #arriba h1 { text-align: center; font-size: 1.7rem; }
 #sonido .off, #sonido[aria-pressed="false"] .on { display: none; }
 #sonido .on { display: inline; }
 
@@ -30,7 +31,7 @@ h1, h2, h3 { font-family: Chicle, Rubik, sans-serif; font-weight: 400; line-heig
 .visto-teclado { position: absolute; left: 50%; top: 5rem; transform: translateX(-50%); background: var(--papel); padding: .5rem 1rem; border-radius: 8px; }
 .visto-teclado:not(:focus-visible), body:not([data-modo="jugar"]) .visto-teclado { opacity: 0; pointer-events: none; }
 #tira { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + .75rem); display: flex; justify-content: center; list-style: none; padding: 0 .5rem; pointer-events: none; }
-#tira li { width: 48px; margin: 0 -3px; padding: 3px 3px 9px; background: #fffaf0; rotate: -4deg; animation: caer .3s cubic-bezier(.3,1.6,.5,1) both; }
+#tira li { flex: 0 1 48px; min-width: 0; margin: 0 -3px; padding: 3px 3px 9px; background: #fffaf0; rotate: -4deg; animation: caer .3s cubic-bezier(.3,1.6,.5,1) both; }
 #tira li:nth-child(even) { rotate: 5deg; }
 #tira img { width: 100%; aspect-ratio: 5/6; object-fit: cover; display: block; }
 [data-modo="editar"] #tira, [data-modo="final"] #tira { display: none; }
@@ -97,7 +98,9 @@ body:not([data-modo="editar"]) #panel { transform: translateY(110%); visibility:
 #solo-picos { display: grid; gap: .5rem; }
 #solo-picos .muestras canvas { height: 46px; }
 #canciones { display: grid; grid-template-columns: 1fr 1fr; gap: .4rem; padding: 0 .75rem .3rem; }
-#canciones h3 { grid-column: 1 / -1; padding: .3rem 0 0; }
+#grupos { display: flex; gap: .35rem; padding: 0 .75rem .45rem; position: sticky; top: 0; background: var(--papel); z-index: 1; }
+#grupos button { flex: 1 1 auto; min-height: 44px; padding: 0 .3rem; background: var(--papel2); border-radius: 22px; font-weight: 600; font-size: .86rem; white-space: nowrap; }
+#grupos [aria-pressed="true"] { background: var(--tinta); color: var(--papel); }
 #figuras { grid-template-columns: repeat(4, 1fr); gap: .4rem; }
 #figuras button { font-size: .8rem; padding: .15rem .1rem .3rem; }
 #figuras canvas { height: 78px; }

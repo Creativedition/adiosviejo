@@ -1,24 +1,27 @@
 // Pantallas: decorar → pegarle → video para compartir.
 import { lienzo, limitar, mezclar, azar, claro, oscuro, luz } from "./base.js";
 import { VIEJO, NUEVO, ABIERTA, ABRE } from "./anio.js";
-import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=7";
-import { hacerPiezas, muestraFigura } from "./figuras.js?v=7";
-import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=7";
-import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=7";
-import { Sonido, CANCIONES } from "./sonido.js?v=7";
-import { hacerVideo, fotoChica } from "./video.js?v=7";
+import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=8";
+import { hacerPiezas, muestraFigura } from "./figuras.js?v=8";
+import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=8";
+import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=8";
+import { Sonido, CANCIONES } from "./sonido.js?v=8";
+import { hacerVideo, fotoChica } from "./video.js?v=8";
 import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js";
 
 const $ = (s) => document.querySelector(s), nuevo = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
 const tela = $("#lienzo"), pincel = tela.getContext("2d", { alpha: false }), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const PAGINA = location.origin + location.pathname.replace(/index\.html$/, ""), CORTA = PAGINA.replace(/^https?:\/\//, "").replace(/\/$/, "");
 const alAzar = (a, b) => { const v = new Uint32Array(1); crypto.getRandomValues(v); return a + (v[0] % (b - a + 1)); };
-const partido = (d) => ({ total: alAzar(5, 8), golpes: [], capturas: [], fotos: [], d: revisarDiseno(d), semilla: alAzar(1, 1e9), cancion, nombre, esperando: false, listo: false });
+// De 5 a 12 golpes: 8 de cada 10 piñatas aguantan de 5 a 8; las otras 2, de 9 a 12.
+const cuantosGolpes = () => (alAzar(1, 10) <= 8 ? alAzar(5, 8) : alAzar(9, 12));
+const partido = (d) => ({ total: cuantosGolpes(), golpes: [], capturas: [], fotos: [], d: revisarDiseno(d), semilla: alAzar(1, 1e9), cancion, nombre, esperando: false, listo: false });
 
 let diseno = revisarDiseno(leer("diseno")), modo = "editar", parte = ["todo"], cancion = CANCIONES.some((c) => c.id === leer("cancion")) ? leer("cancion") : "navidad", escena, juego = null, video = null, vuelta = 0, album = [];
 // El nombre es opcional y solo se guarda en este celular.
 const limpio = (t) => [...String(t ?? "").replace(/[\p{C}\s]+/gu, " ").trim()].slice(0, 30).join("").trim();
 let nombre = limpio(leer("nombre"));
+let grupo = CANCIONES.find((c) => c.id === cancion).grupo;
 const sonido = new Sonido(leer("sonido") !== false);
 const nitidez = Math.min(1.5, Math.max(1, (window.devicePixelRatio || 1) * 0.6));
 
@@ -93,7 +96,7 @@ function armarPanel() {
   BLOQUES.forEach((b) => armarColores(...b));
   [5, 7, 9].forEach((n) => { const b = nuevo("button", { type: "button", textContent: n + " picos", onclick: () => cambiar({ ...diseno, cantidad: n }) }); b.dataset.cuantos = n; $("#cantidad").append(b); });
   for (const [caja, lista, k] of [["#figuras", FIGURAS, "figura"], ["#estilos-pico", ESTILOS_PICO, "estiloPico"], ["#estilos-numero", ESTILOS_NUMERO, "estiloNumero"]]) lista.forEach((e) => { const b = nuevo("button", { type: "button", onclick: () => cambiar({ ...diseno, [k]: e.id }) }, nuevo("canvas"), e.nombre); b.dataset.id = e.id; $(caja).append(b); });
-  for (const g of [...new Set(CANCIONES.map((c) => c.grupo))]) { $("#canciones").append(nuevo("h3", { textContent: g })); for (const c of CANCIONES.filter((q) => q.grupo === g)) { const b = nuevo("button", { type: "button", onclick: () => elegirCancion(c.id) }, nuevo("b", { textContent: c.nombre }), nuevo("small", { textContent: c.dato })); b.dataset.cancion = c.id; $("#canciones").append(b); } }
+  for (const g of new Set(CANCIONES.map((c) => c.grupo))) { const f = nuevo("button", { type: "button", textContent: g, onclick: () => { grupo = g; pintarPanel(); $(".hojas").scrollTop = 0; } }); f.dataset.grupo = g; $("#grupos").append(f); for (const c of CANCIONES.filter((q) => q.grupo === g)) { const b = nuevo("button", { type: "button", onclick: () => elegirCancion(c.id) }, nuevo("b", { textContent: c.nombre }), nuevo("small", { textContent: c.dato })); b.dataset.cancion = c.id; b.dataset.de = g; $("#canciones").append(b); } }
   const tabs = [...document.querySelectorAll("[role=tab]")];
   const abrir = (t) => {
     tabs.forEach((q) => { const si = q === t; q.setAttribute("aria-selected", si); q.tabIndex = si ? 0 : -1; $("#" + q.getAttribute("aria-controls")).hidden = !si; }); $(".hojas").scrollTop = 0;
@@ -131,7 +134,8 @@ function pintarPanel() {
   const c = colorDe(parte); document.querySelectorAll("[data-color]").forEach((b) => verdad(b, b.dataset.color === c)); document.querySelectorAll(".colores input").forEach((q) => { q.value = c; });
   document.querySelectorAll("[data-cuantos]").forEach((b) => verdad(b, +b.dataset.cuantos === diseno.cantidad)); $("#solo-picos").hidden = !conPicos();
   for (const [caja, k] of [["#figuras", "figura"], ["#estilos-pico", "estiloPico"], ["#estilos-numero", "estiloNumero"]]) for (const b of $(caja).children) verdad(b, b.dataset.id === diseno[k]);
-  document.querySelectorAll("[data-cancion]").forEach((b) => { verdad(b, b.dataset.cancion === cancion); b.classList.toggle("sonando", b.dataset.cancion === oyendo); });
+  document.querySelectorAll("[data-grupo]").forEach((b) => verdad(b, b.dataset.grupo === grupo));
+  document.querySelectorAll("[data-cancion]").forEach((b) => { b.hidden = b.dataset.de !== grupo; verdad(b, b.dataset.cancion === cancion); b.classList.toggle("sonando", b.dataset.cancion === oyendo); });
   pintarMuestras();
 }
 function sorpresa() {

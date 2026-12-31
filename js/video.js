@@ -1,20 +1,21 @@
 // Arma el video: repite el juego golpe por golpe, enseña las capturas y cierra con el año nuevo y la dirección.
 import { limitar, suave, rebote, lienzo } from "./base.js";
-import { Escena, REVIENTA, letrero, ANCHO_ESC as W, ALTO_ESC as H } from "./escena.js?v=7";
-import { pedirPista, HZ } from "./sonido.js?v=7";
+import { Escena, REVIENTA, letrero, ANCHO_ESC as W, ALTO_ESC as H } from "./escena.js?v=8";
+import { pedirPista, HZ } from "./sonido.js?v=8";
 
 const CREDITO = "Creado por Creativedition y Navi";
-const CPS = 30, ENTRADA = 2, CADA = 1;
+const CPS = 30;
 
-export function tiempos(n) {
-  const golpes = Array.from({ length: n }, (_, i) => ENTRADA + i * CADA), fin = golpes[n - 1];
-  return { golpes, fin, nuevo: fin + 1.8, dur: fin + 7 };
+// Con nombre, el letrero del principio dura más para que se alcance a leer; con más de 8 golpes, los palazos van más seguidos.
+export function tiempos(n, conNombre) {
+  const entrada = conNombre ? 4 : 2.5, cada = n > 8 ? 0.75 : 1, golpes = Array.from({ length: n }, (_, i) => entrada + i * cada), fin = golpes[n - 1];
+  return { golpes, entrada, cada, fin, nuevo: fin + 1.8, dur: fin + 7 };
 }
 
 // Todo lo que se ve en cada cuadro. fotos: lienzos chicos con cada captura.
 export class Guion {
   constructor({ diseno, semilla, golpes, fotos, piezas, fondo, direccion, nombre }) {
-    this.nombre = nombre; this.e = new Escena(diseno, { semilla, piezas, fondo }); this.g = golpes; this.fotos = fotos; this.dir = direccion; this.T = tiempos(golpes.length); this.t = 0; this.sig = 0; this.palo = 0;
+    this.nombre = nombre; this.e = new Escena(diseno, { semilla, piezas, fondo }); this.g = golpes; this.fotos = fotos; this.dir = direccion; this.T = tiempos(golpes.length, nombre); this.t = 0; this.sig = 0; this.palo = 0;
   }
   avanzar(dt) {
     let falta = dt;
@@ -27,12 +28,12 @@ export class Guion {
     }
   }
   pintar(c) {
-    const { golpes, fin } = this.T, t = this.t, n = this.g.length;
+    const { golpes, fin, entrada, cada } = this.T, t = this.t, n = this.g.length;
     c.save(); const u = t - fin - REVIENTA, z = u > 0 && u < 1.6 ? 1 + 0.09 * Math.sin(limitar(u / 1.6, 0, 1) * Math.PI) : 1; c.translate(W / 2, 600); c.scale(z, z); c.translate(-W / 2, -600); this.e.dibujar(c); c.restore();
-    if (t < 1.75) { const e = t < 1.4 ? rebote((t - 0.12) / 0.4) : 1 - suave((t - 1.4) / 0.32); if (this.nombre) { letrero(c, "¡Adiós año viejo", W / 2, 985, 112, e); letrero(c, `de ${this.nombre}!`, W / 2, 1106, 104, e, "#ffc21a"); } else letrero(c, "¡Adiós año viejo!", W / 2, 1030, 116, e); }
+    const quita = entrada - 0.55; if (t < quita + 0.35) { const e = t < quita ? rebote((t - 0.12) / 0.4) : 1 - suave((t - quita) / 0.32); if (this.nombre) { letrero(c, "¡Adiós año viejo", W / 2, 985, 112, e); letrero(c, `de ${this.nombre}!`, W / 2, 1106, 104, e, "#ffc21a"); } else letrero(c, "¡Adiós año viejo!", W / 2, 1030, 116, e); }
     // capturas: destello de cámara, foto al frente y luego a la pila
     for (let i = 0; i < n - 1; i++) {
-      const s = t - golpes[i] - 0.4; if (s < 0) continue;
+      const s = (t - golpes[i]) / cada - 0.4; if (s < 0) continue;
       if (s < 0.12) { c.fillStyle = `rgba(255,255,255,${0.75 * (1 - s / 0.12)})`; c.fillRect(0, 0, W, H); }
       const va = suave((s - 0.34) / 0.2), sube = rebote(s / 0.2), giro = (i % 2 ? 0.07 : -0.08) + va * (i % 2 ? 0.12 : -0.04), sale = t > fin ? suave((t - fin) / 0.3) : 0; if (sale >= 1) continue;
       this.foto(c, i, 360 + va * (-256 + (i % 4) * 12), 560 + va * (510 + (i % 3) * 8 + sale * 420), (0.6 + 0.4 * sube) * (1 - va * 0.68), giro);
@@ -95,7 +96,7 @@ async function grabando(guion, audio, avisar, cancelado) {
 }
 
 export async function hacerVideo(datos, avisar = () => {}, cancelado = () => false) {
-  const T = tiempos(datos.golpes.length), audio = await pedirPista("video", T.dur, T.golpes, T.nuevo, datos.cancion, datos.extra);
+  const T = tiempos(datos.golpes.length, datos.nombre), audio = await pedirPista("video", T.dur, T.golpes, T.nuevo, datos.cancion, datos.extra);
   try { return await porCuadros(new Guion(datos), audio, avisar, cancelado); }
   catch (e) { if (cancelado()) throw e; console.warn("cuadro por cuadro no se pudo:", e); return grabando(new Guion(datos), audio, avisar, cancelado); }
 }

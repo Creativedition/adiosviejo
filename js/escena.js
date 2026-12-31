@@ -1,8 +1,8 @@
 // La fiesta: patio, piñata colgada, palazos, dulces y cohetes. Todo en un escenario de 720 × 1280.
 // Con el mismo diseño, la misma semilla y los mismos golpes sale siempre igual; por eso el video repite el juego.
 import { TAU, azar, lienzo, mezclar, limitar, suave, rebote, claro, oscuro, alfa, variar } from "./base.js";
-import { coloresDe, poner } from "./pinata.js?v=7";
-import { hacerPiezas } from "./figuras.js?v=7";
+import { coloresDe, poner } from "./pinata.js?v=8";
+import { hacerPiezas } from "./figuras.js?v=8";
 
 export const ANCHO_ESC = 720, ALTO_ESC = 1280;
 const CUERDA_X = 360, CUERDA_Y = -170, LARGO = 720, PISO = 1090;
@@ -150,7 +150,7 @@ export class Escena {
     this.imp = 0; this.golpeLado = g.lado; this.pausa = g.ultimo ? REVIENTA : 0.085; this.fotoEn = g.ultimo ? REVIENTA + 0.13 : 0.1; this.lineas = r.entero(1, 1e6);
     this.grito = g.ultimo ? "" : GRITOS[(this.semilla + this.golpes * 3) % GRITOS.length];
     if (g.ultimo) { ec.hoyos.push({ ...g.hoyo }); this.danar(g.cuerpo); this.ultimo = { r, c, mundo }; return; }
-    ec.hoyos.forEach((h) => (h.r *= 1.13)); ec.hoyos.push({ ...g.hoyo }); this.danar(g.cuerpo);
+    ec.hoyos.forEach((h) => (h.r = Math.max(h.r, Math.min(64, h.r * 1.13)))); ec.hoyos.push({ ...g.hoyo }); this.danar(g.cuerpo);
     if (qc.cae) { ec.m = limitar(ec.m + g.lado * r.entre(0.1, 0.22), -0.4, 0.4); this.cuerpos.forEach((q) => (q.v += g.lado * r.entre(0.6, 2.4))); }
     const [hx, hy] = mundo(qc.x + g.hoyo.x, qc.y + g.hoyo.y);
     this.tirarPapel(r, 30, hx, hy, 420); this.tirarPapel(r, 16, g.x, g.y, 340);
