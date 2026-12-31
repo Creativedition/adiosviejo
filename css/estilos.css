@@ -107,6 +107,7 @@ body:not([data-modo="editar"]) #panel { transform: translateY(110%); visibility:
 .colores .auto { grid-column: span 2; background: var(--papel2); font-weight: 600; font-size: .85rem; }
 .enlaces { display: flex; justify-content: center; gap: 1.6rem; }
 #canciones button { min-height: 52px; text-align: left; background: var(--papel2); border-radius: 8px; padding: .3rem .6rem; display: grid; align-content: center; }
+#canciones [data-cancion="dale"] { grid-column: 1 / -1; order: -1; }
 #canciones small { font-size: .76rem; line-height: 1.2; }
 #canciones b { font-weight: 700; font-size: .92rem; line-height: 1.2; }
 #canciones [aria-pressed="true"] { box-shadow: inset 0 0 0 3px var(--rosa); }

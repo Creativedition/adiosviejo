@@ -1,12 +1,12 @@
 // Pantallas: decorar → pegarle → video para compartir.
 import { lienzo, limitar, mezclar, azar, claro, oscuro, luz } from "./base.js";
 import { VIEJO, NUEVO, ABIERTA, ABRE } from "./anio.js";
-import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=8";
-import { hacerPiezas, muestraFigura } from "./figuras.js?v=8";
-import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=8";
-import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=8";
-import { Sonido, CANCIONES } from "./sonido.js?v=8";
-import { hacerVideo, fotoChica } from "./video.js?v=8";
+import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=9";
+import { hacerPiezas, muestraFigura } from "./figuras.js?v=9";
+import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=9";
+import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=9";
+import { Sonido, CANCIONES } from "./sonido.js?v=9";
+import { hacerVideo, fotoChica } from "./video.js?v=9";
 import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js";
 
 const $ = (s) => document.querySelector(s), nuevo = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
@@ -17,7 +17,7 @@ const alAzar = (a, b) => { const v = new Uint32Array(1); crypto.getRandomValues(
 const cuantosGolpes = () => (alAzar(1, 10) <= 8 ? alAzar(5, 8) : alAzar(9, 12));
 const partido = (d) => ({ total: cuantosGolpes(), golpes: [], capturas: [], fotos: [], d: revisarDiseno(d), semilla: alAzar(1, 1e9), cancion, nombre, esperando: false, listo: false });
 
-let diseno = revisarDiseno(leer("diseno")), modo = "editar", parte = ["todo"], cancion = CANCIONES.some((c) => c.id === leer("cancion")) ? leer("cancion") : "navidad", escena, juego = null, video = null, vuelta = 0, album = [];
+let diseno = revisarDiseno(leer("diseno")), modo = "editar", parte = ["todo"], cancion = CANCIONES.some((c) => c.id === leer("cancion")) ? leer("cancion") : "dale", escena, juego = null, video = null, vuelta = 0, album = [];
 // El nombre es opcional y solo se guarda en este celular.
 const limpio = (t) => [...String(t ?? "").replace(/[\p{C}\s]+/gu, " ").trim()].slice(0, 30).join("").trim();
 let nombre = limpio(leer("nombre"));
@@ -135,7 +135,7 @@ function pintarPanel() {
   document.querySelectorAll("[data-cuantos]").forEach((b) => verdad(b, +b.dataset.cuantos === diseno.cantidad)); $("#solo-picos").hidden = !conPicos();
   for (const [caja, k] of [["#figuras", "figura"], ["#estilos-pico", "estiloPico"], ["#estilos-numero", "estiloNumero"]]) for (const b of $(caja).children) verdad(b, b.dataset.id === diseno[k]);
   document.querySelectorAll("[data-grupo]").forEach((b) => verdad(b, b.dataset.grupo === grupo));
-  document.querySelectorAll("[data-cancion]").forEach((b) => { b.hidden = b.dataset.de !== grupo; verdad(b, b.dataset.cancion === cancion); b.classList.toggle("sonando", b.dataset.cancion === oyendo); });
+  document.querySelectorAll("[data-cancion]").forEach((b) => { b.hidden = b.dataset.de !== grupo && b.dataset.cancion !== "dale"; verdad(b, b.dataset.cancion === cancion); b.classList.toggle("sonando", b.dataset.cancion === oyendo); });
   pintarMuestras();
 }
 function sorpresa() {

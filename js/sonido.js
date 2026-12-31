@@ -162,6 +162,10 @@ export const CANCIONES = [
     acordes: ACS("G G G G G G D7 D7 G G7 C C G D7 G G"),
     mel: "67/1 71/1 72/1 74/4 r/1 67/1 71/1 72/1 74/4 r/1 67/1 71/1 72/1 74/2 71/2 67/2 71/2 69/4 r/1 71/1 71/1 69/1 67/3 67/1 71/2 74/1 74/1 72/4 r/2 71/1 72/1 74/2 71/2 67/2 69/2 67/4 r/1",
     fin: { q: 0.3, alza: 2, acordes: ACS("G D7"), mel: "71/1 72/1 74/2 71/2 67/2 69/2 67/2" } },
+  { id: "dale", grupo: "Mexicanas", nombre: "Dale, dale, dale", dato: "La de romper la piñata, tradicional", ritmo: "vals", voz: "trompetas", q: 0.25, n: 3, alza: 2, tono: AC("C"), palmas: true,
+    acordes: ACS("F G7 C C F G7 C C F G7 C C F G7 C C C C C G7 G7 G7 G7 C C C G7 G7 G7 G7 G7 C"),
+    mel: "67/.5 64/.5 67/.5 64/.5 69/1 69/1.5 69/.5 71/1 71/1.5 67/.5 72/1 72/2.5 r/.5 67/.5 64/.5 67/.5 64/.5 69/1 69/1.5 69/.5 71/1 71/1.5 67/.5 72/1 72/2.5 r/.5 79/.5 76/.5 79/.5 76/.5 81/1 81/1.5 81/.5 83/1 83/1.5 79/.5 84/1 84/2.5 r/.5 79/.5 76/.5 79/.5 76/.5 81/1 81/1.5 81/.5 83/1 83/1.5 79/.5 84/1 84/2.5 r/.5 r/2 76/1 72/1.5 67/.5 76/1 72/1.5 67/.5 72/1 71/1 69/1 69/1 67/2 67/1 67/.5 67/.5 67/.5 67/.5 77/1 74/1.5 72/.5 71/1 69/1 71/1 74/1 72/2 67/.5 67/.5 67/.5 67/.5 67/.5 67/.5 76/1 72/2 67/.5 67/.5 67/.5 67/.5 67/.5 67/.5 77/1 74/2 67/.5 67/.5 67/.5 67/.5 67/.5 67/.5 77/.5 77/.5 74/.5 74/.5 71/.5 71/.5 69/2 71/1 72/1",
+    fin: { q: 0.19, alza: 2, acordes: ACS("F G7 C C F G7"), mel: "67/.5 64/.5 67/.5 64/.5 69/1 69/1.5 69/.5 71/1 71/1.5 67/.5 72/1 72/2.5 r/.5 67/.5 64/.5 67/.5 64/.5 69/1 69/1.5 69/.5 71/1 71/1.5 67/.5 72/2" } },
   { id: "olas", grupo: "Mexicanas", nombre: "Sobre las olas", dato: "Vals de Juventino Rosas", ritmo: "vals", voz: "violin", q: 0.25, n: 3, alza: 0, tono: AC("C"),
     acordes: ACS("C C C C C C G7 G7 G7 G7 G7 G7 G7 G7 C C C C C C C C7 F F F Dm C C G7 G7 C C"),
     mel: "64/3 63/1 64/1 67/1 72/4 71/1 72/1 74/1 72/1 71/1 72/1 64/1 67/1 71/4 r/2 64/3 64/1 65/1 67/1 71/4 70/1 71/1 72/1 71/1 70/1 71/1 65/1 69/1 64/4 r/2 64/3 63/1 64/1 67/1 72/4 71/1 72/1 74/1 72/1 71/1 72/1 71/1 70/1 69/4 r/2 69/3 74/1 77/1 81/1 79/4 77/1 76/1 76/1 74/1 72/1 71/1 72/1 74/1 72/4 r/2",
@@ -217,7 +221,7 @@ function acompanar(p, t, q, c, ac) {
   const par = Array.isArray(ac[0]) ? ac : [ac, ac], en = (b) => par[b < c.n / 2 ? 0 : 1], bajoDe = (a) => (a[0] > 47 ? a[0] - 12 : a[0]);
   if (c.ritmo === "vals") {
     bajo(p, t, bajoDe(ac), 0.42); cascabel(p, t, 0.14);
-    for (const b of [1, 2]) { for (const m of ac.slice(1)) marimba(p, t + b * q, m, 0.095, -0.3); caja(p, t + b * q, 0.07); cascabel(p, t + b * q, 0.09, b); }
+    for (const b of [1, 2]) { for (const m of ac.slice(1)) marimba(p, t + b * q, m, 0.095, -0.3); caja(p, t + b * q, 0.07); cascabel(p, t + b * q, 0.09, b); if (c.palmas) palmada(p, t + b * q, 0.2); }
   } else if (c.ritmo === "cumbia") {
     for (const [b, k] of [[0, 0], [1, 7], [1.5, 12], [2, 0], [3, 7], [3.5, 12]]) bajo(p, t + b * q, bajoDe(en(b)) + (k === 12 ? 12 : k === 7 ? 7 : 0), k === 12 ? 0.22 : 0.4);
     for (let b = 0; b < 4; b++) { guiro(p, t + b * q, q * 0.42, 0.17); guiro(p, t + (b + 0.5) * q, q * 0.16, 0.13); guiro(p, t + (b + 0.75) * q, q * 0.16, 0.13); cencerro(p, t + b * q, 0.07); for (const m of en(b).slice(1)) marimba(p, t + (b + 0.5) * q, m, 0.085, -0.3); }
@@ -319,7 +323,7 @@ let obrero, turno = 0; const pendientes = new Map();
 export function pedirPista(tipo, ...args) {
   if (obrero === undefined) {
     try {
-      obrero = new Worker(new URL("./sonido-obrero.js?v=8", import.meta.url), { type: "module" });
+      obrero = new Worker(new URL("./sonido-obrero.js?v=9", import.meta.url), { type: "module" });
       obrero.onmessage = ({ data }) => { pendientes.get(data.n)?.ok(data.pista); pendientes.delete(data.n); };
       obrero.onerror = () => { obrero = null; for (const q of pendientes.values()) q.ok(fabricar(q.tipo, q.args)); pendientes.clear(); };
     } catch { obrero = null; }

@@ -7,7 +7,7 @@ Página web para decorar una piñata del año viejo, romperla a palazos (entre 5
 - Los años y la temporada salen de `js/anio.js`: se abre el 1 de diciembre, el último día es el 6 de enero y los números cambian solos. Para probar otra fecha: `?fecha=2027-12-20`.
 - El nombre que se escribe ("Adiós año viejo de…") es opcional, sale en la página y al inicio del video, y no sale del celular más que en el video que cada quien comparte.
 - Las figuras están en `js/figuras.js`; ahí dice cómo agregar otra.
-- La música son arreglos propios, hechos por código, de melodías de dominio público (de Auld Lang Syne y el Himno a la alegría a Sobre las olas, La golondrina y La cucaracha), más diez piezas originales. La lista completa está en `CANCIONES`, en `js/sonido.js`.
+- La música son arreglos propios, hechos por código, de melodías de dominio público (de Dale, dale, dale y Auld Lang Syne a Sobre las olas, La golondrina y La cucaracha), más diez piezas originales. La lista completa está en `CANCIONES`, en `js/sonido.js`.
 - Al publicar cambios: subir los `?v=` y el número de `sw.js`. Si la página se muda, cambiar `og:image` en `index.html`.
 
 De terceros: Mediabunny y su codificador AAC (`vendor/`, con sus licencias) y las letras Chicle y Rubik (`fuentes/`, licencia OFL).
