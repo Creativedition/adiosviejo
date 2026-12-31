@@ -146,6 +146,7 @@ body:not([data-modo="editar"]) #panel { transform: translateY(110%); visibility:
 #turno ol { list-style: none; padding: 0; counter-reset: n; display: grid; grid-template-columns: 1fr 1fr; gap: .35rem .8rem; text-align: left; font-weight: 600; } #turno ol:has(li:nth-child(6)) { font-size: .95rem; }
 #turno ol li { counter-increment: n; overflow-wrap: anywhere; } #turno ol li::before { content: counter(n) ". "; color: var(--rosa); }
 #turno-listo { font: 400 1.6rem/1 Chicle, Rubik, sans-serif; } #turno-listo:disabled { opacity: .5; }
+#turno .ojo { color: #b3203a; font-weight: 700; } #turno .brinco { font-size: .85rem; opacity: .8; overflow-wrap: anywhere; }
 #turno-listo.es-nombre:disabled { opacity: 1; background: #cdbfa6; color: #75664e; box-shadow: none; }
 #turno-listo[data-cuenta] { position: relative; padding-right: 4.6rem !important; } #turno-listo[data-cuenta]::after { content: attr(data-cuenta); position: absolute; right: .8rem; top: 50%; width: 3.3rem; height: 3.3rem; margin-top: -1.65rem; border-radius: 50%; display: grid; place-content: center; background: var(--tinta); color: #ffc21a; font: 400 2.3rem/1 Chicle, Rubik, sans-serif; }
 #turno-listo.es-nombre { order: 1; min-height: 92px; padding: .6rem .8rem; font-size: clamp(1.9rem, 9.5vw, 2.8rem); overflow-wrap: anywhere; } #turno:has(.es-nombre) #turno-cuerpo { order: 2; } #turno:has(.es-nombre) .enlace { order: 3; } #turno:has(.es-nombre) h2 { font-size: 1.7rem; } #turno:has(.es-nombre) #turno-cuerpo { display: grid; gap: .25rem; }

@@ -1,7 +1,7 @@
 // Arma el video: repite el juego golpe por golpe, enseña las capturas y cierra con el año nuevo y la dirección.
 import { limitar, suave, rebote, lienzo } from "./base.js";
-import { Escena, REVIENTA, letrero, ANCHO_ESC as W, ALTO_ESC as H } from "./escena.js?v=14";
-import { pedirPista, HZ } from "./sonido.js?v=14";
+import { Escena, REVIENTA, letrero, ANCHO_ESC as W, ALTO_ESC as H } from "./escena.js?v=15";
+import { pedirPista, HZ } from "./sonido.js?v=15";
 
 const CREDITO = "Creado por Creativedition y Navi";
 const CPS = 30;

@@ -1,8 +1,8 @@
 // La fiesta: patio, piñata colgada, palazos, dulces y cohetes. Todo en un escenario de 720 × 1280.
 // Con el mismo diseño, la misma semilla y los mismos golpes sale siempre igual; por eso el video repite el juego.
 import { TAU, azar, lienzo, mezclar, limitar, suave, rebote, claro, oscuro, alfa, variar } from "./base.js";
-import { coloresDe, poner } from "./pinata.js?v=14";
-import { hacerPiezas } from "./figuras.js?v=14";
+import { coloresDe, poner } from "./pinata.js?v=15";
+import { hacerPiezas } from "./figuras.js?v=15";
 
 export const ANCHO_ESC = 720, ALTO_ESC = 1280;
 const CUERDA_X = 360, CUERDA_Y = -170, LARGO = 720, PISO = 1090;

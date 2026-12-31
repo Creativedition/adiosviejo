@@ -1,12 +1,12 @@
 // Pantallas: decorar → pegarle → video para compartir.
 import { lienzo, limitar, mezclar, azar, claro, oscuro, luz } from "./base.js";
 import { VIEJO, NUEVO, ABIERTA, ABRE } from "./anio.js";
-import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=14";
-import { hacerPiezas, muestraFigura } from "./figuras.js?v=14";
-import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=14";
-import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=14";
-import { Sonido, CANCIONES } from "./sonido.js?v=14";
-import { hacerVideo, fotoChica, rotulo } from "./video.js?v=14";
+import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=15";
+import { hacerPiezas, muestraFigura } from "./figuras.js?v=15";
+import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=15";
+import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=15";
+import { Sonido, CANCIONES } from "./sonido.js?v=15";
+import { hacerVideo, fotoChica, rotulo } from "./video.js?v=15";
 import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js";
 
 const $ = (s) => document.querySelector(s), nuevo = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
@@ -154,19 +154,22 @@ function ponerModo(m) { modo = document.body.dataset.modo = m; $("#turno").hidde
 function empezar(equipo = null) {
   if (!ABIERTA) return; if (!Array.isArray(equipo)) equipo = null;
   vuelta++; sonido.despertar(); sonido.callar(); sonido.preparar(cancion); if (escena.p.sonido) sonido.traer(escena.p.sonido); $("#recado").classList.remove("ver"); $("#final").hidden = true; $("#video").pause(); $("#tira").replaceChildren();
-  juego = partido(diseno); if (equipo) Object.assign(juego, { equipo, turno: 0, total: golpesDeEquipo(equipo.length), esperando: true }); document.body.classList.toggle("en-equipo", !!equipo); escena.semilla = juego.semilla; escena.t = 0; escena.reiniciar(); ponerModo("jugar"); pintarMarcador(); if (equipo) return verOrden(juego); pista(`¡Tócala para pegarle!\nCon ${FALLAS} fallas se acaba`); $("#pegar").focus({ preventScroll: true });
+  juego = partido(diseno); if (equipo) Object.assign(juego, { equipo, fallos: equipo.map(() => 0), castigo: equipo.map(() => false), brincados: [], turno: 0, total: golpesDeEquipo(equipo.length), esperando: true }); document.body.classList.toggle("en-equipo", !!equipo); escena.semilla = juego.semilla; escena.t = 0; escena.reiniciar(); ponerModo("jugar"); pintarMarcador(); if (equipo) return verOrden(juego); pista(`¡Tócala para pegarle!\nCon ${FALLAS} fallas se acaba`); $("#pegar").focus({ preventScroll: true });
 }
 function pegar(x, y) {
   if (modo !== "jugar" || !juego || juego.esperando || juego.listo || document.hidden || performance.now() < juego.desde) return;
   juego.esperando = true; sonido.despertar();
-  const dio = escena.toca(x, y), c = escena.centro(), lado = x < c.x ? 1 : -1, este = juego, quien = este.equipo && este.equipo[este.turno % este.equipo.length]; escena.alzarPalo(x, y, lado); sonido.tocar("silbo");
+  const dio = escena.toca(x, y), c = escena.centro(), lado = x < c.x ? 1 : -1, este = juego, quien = este.equipo?.[este.turno]; escena.alzarPalo(x, y, lado); sonido.tocar("silbo");
   if (!dio) {
     setTimeout(() => {
       if (juego !== este || modo !== "jugar") return;
       const g = { x, y, lado, falla: true, en: escena.aLocal(x, y), quien }; este.golpes.push(g); este.fallas++;
-      if (quien) { escena.fallar(g); pintarMarcador(); pista(`¡Falló ${quien}!`, 2.2); sonido.tocar("burla", 0.4); setTimeout(() => siguiente(este), 2300); return; } // entre varios, la falla solo cuesta el turno
-      este.listo = este.fallas >= FALLAS; escena.fallar(g); pintarMarcador();
-      const quedan = FALLAS - este.fallas; pista(quedan > 1 ? `Te quedan ${quedan} fallas` : quedan ? "¡Cuidado! Otra falla y se acaba" : `¡${FALLAS} fallas! Se acabó`, quedan ? 1.4 : 0);
+      if (quien) { // entre varios nadie queda fuera: al segundo fallo pierde su siguiente turno y su cuenta vuelve a cero
+        const i = este.turno, dos = ++este.fallos[i] >= FALLOS; if (dos) { este.fallos[i] = 0; este.castigo[i] = true; } escena.fallar(g); pintarMarcador(); sonido.tocar("burla", 0.4);
+        pista(dos ? `¡2 fallos! ${quien}\npierde 1 turno` : `¡Falló ${quien}!`, 2.4); setTimeout(() => siguiente(este), 2500); return;
+      }
+            este.listo = este.fallas >= FALLAS; escena.fallar(g); pintarMarcador();
+      const faltan = FALLAS - este.fallas; pista(faltan > 1 ? `Te quedan ${faltan} fallas` : faltan ? "¡Cuidado! Otra falla y se acaba" : `¡${FALLAS} fallas! Se acabó`, faltan ? 1.4 : 0);
       if (este.listo) perder(este); else setTimeout(() => { este.esperando = false; }, 560); // un toque doble sin querer no cuenta
     }, 100);
     return;
@@ -185,7 +188,9 @@ function tomarFoto() { // se toma sola a la mitad de cada golpe
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
 // ——— Piñata compartida: de 3 a 10 personas se van pasando el mismo celular ———
-const MINIMO = 3, MAXIMO = 10;
+const MINIMO = 3, MAXIMO = 10, FALLOS = 2;
+// Quién sigue, a quién se brinca por castigo y qué castigos quedan pendientes.
+function proximo(j) { const castigo = [...j.castigo], brinca = []; let i = j.turno; for (;;) { i = (i + 1) % castigo.length; if (!castigo[i]) return { i, castigo, brinca }; castigo[i] = false; brinca.push(j.equipo[i]); } }
 // Se rompe con jugadores + 3 a jugadores + 8 aciertos; mientras más alto, menos seguido sale.
 function golpesDeEquipo(n) { let r = alAzar(1, 100), k = 3; for (const p of [25, 25, 25, 13, 8, 4]) { if (r <= p) break; r -= p; k++; } return n + Math.min(k, 8); }
 const barajar = (l) => { const o = [...l]; for (let i = o.length - 1; i > 0; i--) { const j = alAzar(0, i); [o[i], o[j]] = [o[j], o[i]]; } return o; };
@@ -219,14 +224,14 @@ function tarjeta(este, titulo, cuerpo, boton, alTocar, es = false) {
   delete b.dataset.cuenta; if (es) contar(3); else setTimeout(contar, 450, 0); // el nombre se prende al terminar el 3, 2, 1
   b.onclick = () => { if (juego !== este || b.disabled) return; sonido.despertar(); alTocar(); };
 }
-function verOrden(este) { tarjeta(este, "El orden salió así", [nuevo("ol", {}, ...este.equipo.map((n) => nuevo("li", { textContent: n })))], "Empezar", () => verTurno(este)); }
+function verOrden(este) { tarjeta(este, "El orden salió así", [nuevo("ol", {}, ...este.equipo.map((n) => nuevo("li", { textContent: n }))), nuevo("p", { textContent: "Con 2 fallos, pierdes 1 turno." })], "Empezar", () => verTurno(este)); }
 function verTurno(este) {
-  const n = este.equipo.length, quien = este.equipo[este.turno % n], sigue = este.equipo[(este.turno + 1) % n]; pista("");
-  tarjeta(este, "Le toca a", [nuevo("p", { textContent: "Al terminar la cuenta, toca tu nombre y dale un palazo." }), nuevo("p", { className: "sigue", textContent: `Después sigue ${sigue}` })], quien, () => {
+  const quien = este.equipo[este.turno], sigue = este.equipo[proximo(este).i], b = este.brincados; pista("");
+  tarjeta(este, "Le toca a", [nuevo("p", { textContent: "Al terminar la cuenta, toca tu nombre y dale un palazo." }), ...(este.fallos[este.turno] ? [nuevo("p", { className: "ojo", textContent: "¡Cuidado! Otro fallo y pierdes 1 turno." })] : []), nuevo("p", { className: "sigue", textContent: sigue === quien ? "Después te toca otra vez" : `Después sigue ${sigue}` }), ...(b.length ? [nuevo("p", { className: "brinco", textContent: `${b.length > 1 ? b.slice(0, -1).join(", ") + " y " + b.at(-1) + " pierden" : b[0] + " pierde"} este turno` })] : [])], quien, () => {
     $("#turno").hidden = true; este.desde = performance.now() + 350; este.esperando = false; pista(`¡Dale, ${quien}!`, 1.8); $("#pegar").focus({ preventScroll: true });
   }, true);
 }
-function siguiente(este) { if (juego !== este || modo !== "jugar") return; este.turno++; verTurno(este); }
+function siguiente(este) { if (juego !== este || modo !== "jugar") return; const p = proximo(este); este.turno = p.i; este.castigo = p.castigo; este.brincados = p.brinca; verTurno(este); }
 // Que la pantalla no se apague mientras el celular anda de mano en mano, y que el botón de atrás no tire la partida.
 let vela = null;
 async function prenderPantalla() { try { if (!vela || vela.released) vela = await navigator.wakeLock?.request("screen"); } catch { vela = null; } }

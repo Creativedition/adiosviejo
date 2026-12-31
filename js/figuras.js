@@ -3,8 +3,8 @@
 //   numeros: dónde va el año.   relleno: qué cae (lugares en la lista de dulces de escena.js).
 // Para agregar otra: sumarla a FIGURAS en pinata.js y escribir aquí su función en ARMAR.
 import { TAU, azar, lienzo, claro, oscuro, variar, alfa, luz } from "./base.js";
-import { R, ALTO_NUM, PASO_NUM, angulosDe, estiloDePico, hacerBola, hacerPico, hacerPunta, numerosViejos, numerosNuevos, poner } from "./pinata.js?v=14";
-import { trazoNumero, dibujarNumero, ANCHO } from "./numeros.js?v=14";
+import { R, ALTO_NUM, PASO_NUM, angulosDe, estiloDePico, hacerBola, hacerPico, hacerPunta, numerosViejos, numerosNuevos, poner } from "./pinata.js?v=15";
+import { trazoNumero, dibujarNumero, ANCHO } from "./numeros.js?v=15";
 import { VIEJO, cifras } from "./anio.js";
 
 // Un lienzo que cubre la caja [x0,y0,x1,y1]; ox/oy dicen dónde quedó el (0,0).
