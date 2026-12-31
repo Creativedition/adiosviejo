@@ -1,6 +1,6 @@
 // Catálogo de estilos y dibujo de las piezas de la piñata de picos (bola, picos, puntas) y de los números.
 import { TAU, azar, lienzo, claro, oscuro, variar, alfa, limitar } from "./base.js";
-import { dibujarNumero, ESTILOS_NUMERO, ANCHO } from "./numeros.js?v=11";
+import { dibujarNumero, ESTILOS_NUMERO, ANCHO } from "./numeros.js?v=12";
 import { VIEJO, NUEVO, cifras } from "./anio.js";
 
 export const R = 150; // radio de la bola, en las unidades del escenario (720 × 1280)

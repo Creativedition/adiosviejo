@@ -1,20 +1,20 @@
 // Pantallas: decorar → pegarle → video para compartir.
 import { lienzo, limitar, mezclar, azar, claro, oscuro, luz } from "./base.js";
 import { VIEJO, NUEVO, ABIERTA, ABRE } from "./anio.js";
-import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=11";
-import { hacerPiezas, muestraFigura } from "./figuras.js?v=11";
-import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=11";
-import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=11";
-import { Sonido, CANCIONES } from "./sonido.js?v=11";
-import { hacerVideo, fotoChica } from "./video.js?v=11";
+import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=12";
+import { hacerPiezas, muestraFigura } from "./figuras.js?v=12";
+import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=12";
+import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=12";
+import { Sonido, CANCIONES } from "./sonido.js?v=12";
+import { hacerVideo, fotoChica } from "./video.js?v=12";
 import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js";
 
 const $ = (s) => document.querySelector(s), nuevo = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
 const tela = $("#lienzo"), pincel = tela.getContext("2d", { alpha: false }), quieto = matchMedia("(prefers-reduced-motion: reduce)").matches;
 const PAGINA = location.origin + location.pathname.replace(/index\.html$/, ""), CORTA = PAGINA.replace(/^https?:\/\//, "").replace(/\/$/, "");
 const alAzar = (a, b) => { const v = new Uint32Array(1); crypto.getRandomValues(v); return a + (v[0] % (b - a + 1)); };
-// De 5 a 12 golpes: 8 de cada 10 piñatas aguantan de 5 a 8; las otras 2, de 9 a 12.
-const cuantosGolpes = () => (alAzar(1, 10) <= 8 ? alAzar(5, 8) : alAzar(9, 12));
+// De 5 a 12 golpes: 9 de cada 10 piñatas aguantan de 5 a 9; solo 1 de cada 10, de 10 a 12.
+const cuantosGolpes = () => (alAzar(1, 10) <= 9 ? alAzar(5, 9) : alAzar(10, 12));
 const partido = (d) => ({ total: cuantosGolpes(), golpes: [], capturas: [], fotos: [], d: revisarDiseno(d), semilla: alAzar(1, 1e9), cancion, nombre, esperando: false, listo: false });
 
 let diseno = revisarDiseno(leer("diseno")), modo = "editar", parte = ["todo"], cancion = CANCIONES.some((c) => c.id === leer("cancion")) ? leer("cancion") : "dale", escena, juego = null, video = null, vuelta = 0, album = [];
