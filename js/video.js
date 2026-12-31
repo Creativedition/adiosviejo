@@ -1,14 +1,15 @@
 // Arma el video: repite el juego golpe por golpe, enseña las capturas y cierra con el año nuevo y la dirección.
 import { limitar, suave, rebote, lienzo } from "./base.js";
-import { Escena, REVIENTA, letrero, ANCHO_ESC as W, ALTO_ESC as H } from "./escena.js?v=12";
-import { pedirPista, HZ } from "./sonido.js?v=12";
+import { Escena, REVIENTA, letrero, ANCHO_ESC as W, ALTO_ESC as H } from "./escena.js?v=13";
+import { pedirPista, HZ } from "./sonido.js?v=13";
 
 const CREDITO = "Creado por Creativedition y Navi";
 const CPS = 30;
 
-// Con nombre, el letrero del principio dura más para que se alcance a leer; con más de 8 golpes, los palazos van más seguidos.
+// Con nombre, el letrero del principio dura más para que se alcance a leer; con más de 8 palazos van más seguidos, y con más de 12 (por las fallas) se aprietan para que el video no crezca.
+export const rotulo = (golpes, i) => golpes[i].ultimo ? "¡Se rompió!" : `Golpe ${i + 1}${golpes[i].falla ? ": falla" : ""}`;
 export function tiempos(n, conNombre) {
-  const entrada = conNombre ? 4 : 2.5, cada = n > 8 ? 0.75 : 1, golpes = Array.from({ length: n }, (_, i) => entrada + i * cada), fin = golpes[n - 1];
+  const entrada = conNombre ? 4 : 2.5, cada = n > 12 ? 8.25 / (n - 1) : n > 8 ? 0.75 : 1, golpes = Array.from({ length: n }, (_, i) => entrada + i * cada), fin = golpes[n - 1];
   return { golpes, entrada, cada, fin, nuevo: fin + 1.8, dur: fin + 7 };
 }
 
@@ -17,12 +18,15 @@ export class Guion {
   constructor({ diseno, semilla, golpes, fotos, piezas, fondo, direccion, nombre }) {
     this.nombre = nombre; this.e = new Escena(diseno, { semilla, piezas, fondo }); this.g = golpes; this.fotos = fotos; this.dir = direccion; this.T = tiempos(golpes.length, nombre); this.t = 0; this.sig = 0; this.palo = 0;
   }
+  donde(g) { if (!g.en) return [g.x, g.y]; const [x, y] = this.e.mundo(...g.en); return [limitar(x, 40, 680), limitar(y, 110, 1180)]; }
   avanzar(dt) {
     let falta = dt;
     while (falta > 1e-9) {
       const h = Math.min(1 / 120, falta), { golpes, fin } = this.T; falta -= h; this.t += h;
-      if (this.palo < this.g.length && this.t >= golpes[this.palo] - 0.1) { const g = this.g[this.palo++]; this.e.alzarPalo(g.x, g.y, g.lado); }
-      if (this.sig < this.g.length && this.t >= golpes[this.sig]) this.e.golpear(this.g[this.sig++]);
+      // el palazo cae en el mismo lugar de la piñata que en el juego, aunque aquí se esté meciendo distinto
+      if (this.palo < this.g.length && this.t >= golpes[this.palo] - 0.1) { const g = this.g[this.palo++]; this.e.alzarPalo(...this.donde(g), g.lado); }
+      if (this.palo > this.sig && this.e.palo) [this.e.palo.x, this.e.palo.y] = this.donde(this.g[this.sig]);
+      if (this.sig < this.g.length && this.t >= golpes[this.sig]) { const o = this.g[this.sig++], [x, y] = this.donde(o), g = { ...o, x, y }; if (g.falla) this.e.fallar(g); else this.e.golpear(g); }
       const u = this.t - fin - REVIENTA, vel = u > 0.04 && u < 1.2 ? 0.36 + 0.64 * suave((u - 0.7) / 0.5) : 1; // cámara lenta al romperse
       this.e.avanzar(h * vel);
     }
@@ -50,7 +54,7 @@ export class Guion {
   foto(c, i, x, y, e, giro) {
     const f = this.fotos[i]; if (!f || e <= 0) return; c.save(); c.translate(x, y); c.rotate(giro); c.scale(e, e);
     c.fillStyle = "rgba(20,4,14,.35)"; c.fillRect(-214, -276, 444, 586); c.fillStyle = "#fffaf0"; c.fillRect(-222, -290, 444, 586); c.drawImage(f, -202, -270, 404, 485);
-    c.fillStyle = "#3a1026"; c.font = "64px Chicle"; c.textAlign = "center"; c.fillText(i === this.g.length - 1 ? "¡Se rompió!" : `Golpe ${i + 1}`, 0, 274); c.restore();
+    c.fillStyle = this.g[i].falla ? "#b3231b" : "#3a1026"; c.font = "64px Chicle"; c.textAlign = "center"; c.fillText(rotulo(this.g, i), 0, 274, 410); c.restore();
   }
 }
 
@@ -96,7 +100,7 @@ async function grabando(guion, audio, avisar, cancelado) {
 }
 
 export async function hacerVideo(datos, avisar = () => {}, cancelado = () => false) {
-  const T = tiempos(datos.golpes.length, datos.nombre), audio = await pedirPista("video", T.dur, T.golpes, T.nuevo, datos.cancion, datos.extra);
+  const T = tiempos(datos.golpes.length, datos.nombre), audio = await pedirPista("video", T.dur, T.golpes, T.nuevo, datos.cancion, datos.extra, datos.golpes.map((g) => !!g.falla));
   try { return await porCuadros(new Guion(datos), audio, avisar, cancelado); }
   catch (e) { if (cancelado()) throw e; console.warn("cuadro por cuadro no se pudo:", e); return grabando(new Guion(datos), audio, avisar, cancelado); }
 }

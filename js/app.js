@@ -1,12 +1,12 @@
 // Pantallas: decorar → pegarle → video para compartir.
 import { lienzo, limitar, mezclar, azar, claro, oscuro, luz } from "./base.js";
 import { VIEJO, NUEVO, ABIERTA, ABRE } from "./anio.js";
-import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=12";
-import { hacerPiezas, muestraFigura } from "./figuras.js?v=12";
-import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=12";
-import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=12";
-import { Sonido, CANCIONES } from "./sonido.js?v=12";
-import { hacerVideo, fotoChica } from "./video.js?v=12";
+import { PALETAS, COLORES, FIGURAS, ESTILOS_PICO, revisarDiseno, muestraPico, muestraNumero } from "./pinata.js?v=13";
+import { hacerPiezas, muestraFigura } from "./figuras.js?v=13";
+import { ESTILOS_NUMERO, orillaDe } from "./numeros.js?v=13";
+import { Escena, hacerFondo, ANCHO_ESC, ALTO_ESC } from "./escena.js?v=13";
+import { Sonido, CANCIONES } from "./sonido.js?v=13";
+import { hacerVideo, fotoChica, rotulo } from "./video.js?v=13";
 import { leer, guardar, leerArchivo, guardarArchivo } from "./guardado.js";
 
 const $ = (s) => document.querySelector(s), nuevo = (t, p = {}, ...h) => { const e = Object.assign(document.createElement(t), p); e.append(...h); return e; };
@@ -15,7 +15,9 @@ const PAGINA = location.origin + location.pathname.replace(/index\.html$/, ""), 
 const alAzar = (a, b) => { const v = new Uint32Array(1); crypto.getRandomValues(v); return a + (v[0] % (b - a + 1)); };
 // De 5 a 12 golpes: 9 de cada 10 piñatas aguantan de 5 a 9; solo 1 de cada 10, de 10 a 12.
 const cuantosGolpes = () => (alAzar(1, 10) <= 9 ? alAzar(5, 9) : alAzar(10, 12));
-const partido = (d) => ({ total: cuantosGolpes(), golpes: [], capturas: [], fotos: [], d: revisarDiseno(d), semilla: alAzar(1, 1e9), cancion, nombre, esperando: false, listo: false });
+const FALLAS = 4; // a la cuarta falla se acaba la partida
+// golpes lleva todos los palazos, también los fallados (falla: true); la piñata solo se rompe con aciertos.
+const partido = (d) => ({ total: cuantosGolpes(), aciertos: 0, fallas: 0, desde: performance.now() + 550, golpes: [], capturas: [], fotos: [], d: revisarDiseno(d), semilla: alAzar(1, 1e9), cancion, nombre, esperando: false, listo: false });
 
 let diseno = revisarDiseno(leer("diseno")), modo = "editar", parte = ["todo"], cancion = CANCIONES.some((c) => c.id === leer("cancion")) ? leer("cancion") : "dale", escena, juego = null, video = null, vuelta = 0, album = [];
 // El nombre es opcional y solo se guarda en este celular.
@@ -152,30 +154,47 @@ function ponerModo(m) { modo = document.body.dataset.modo = m; if (m !== "jugar"
 function empezar() {
   if (!ABIERTA) return;
   vuelta++; sonido.despertar(); sonido.callar(); sonido.preparar(cancion); if (escena.p.sonido) sonido.traer(escena.p.sonido); $("#recado").classList.remove("ver"); $("#final").hidden = true; $("#video").pause(); $("#tira").replaceChildren();
-  juego = partido(diseno); escena.semilla = juego.semilla; escena.t = 0; escena.reiniciar(); ponerModo("jugar"); pista("¡Tócala para pegarle!"); $("#pegar").focus({ preventScroll: true });
+  juego = partido(diseno); escena.semilla = juego.semilla; escena.t = 0; escena.reiniciar(); ponerModo("jugar"); pintarMarcador(); pista(`¡Tócala para pegarle!\nCon ${FALLAS} fallas se acaba`); $("#pegar").focus({ preventScroll: true });
 }
 function pegar(x, y) {
-  if (modo !== "jugar" || !juego || juego.esperando || juego.listo || document.hidden) return;
+  if (modo !== "jugar" || !juego || juego.esperando || juego.listo || document.hidden || performance.now() < juego.desde) return;
   juego.esperando = true; sonido.despertar();
   const dio = escena.toca(x, y), c = escena.centro(), lado = x < c.x ? 1 : -1, este = juego; escena.alzarPalo(x, y, lado); sonido.tocar("silbo");
-  if (!dio) { pista("¡Fallaste! Pégale a la piñata", 1.1); setTimeout(() => { este.esperando = false; }, 420); return; }
-  const n = este.golpes.length + 1, ultimo = n >= este.total; sonido.tocar(ultimo ? "romper" : "golpe" + (1 + ((n - 1) % 3)), 0.1); if (ultimo && escena.p.sonido) sonido.tocar(escena.p.sonido, 0.1);
+  if (!dio) {
+    setTimeout(() => {
+      if (juego !== este || modo !== "jugar") return;
+      const g = { x, y, lado, falla: true, en: escena.aLocal(x, y) }; este.golpes.push(g); este.fallas++; este.listo = este.fallas >= FALLAS; escena.fallar(g); pintarMarcador();
+      const quedan = FALLAS - este.fallas; pista(quedan > 1 ? `Te quedan ${quedan} fallas` : quedan ? "¡Cuidado! Otra falla y se acaba" : `¡${FALLAS} fallas! Se acabó`, quedan ? 1.4 : 0);
+      if (este.listo) perder(este); else setTimeout(() => { este.esperando = false; }, 560); // un toque doble sin querer no cuenta
+    }, 100);
+    return;
+  }
+  const n = este.aciertos + 1, ultimo = n >= este.total; sonido.tocar(ultimo ? "romper" : "golpe" + (1 + ((n - 1) % 3)), 0.1); if (ultimo && escena.p.sonido) sonido.tocar(escena.p.sonido, 0.1);
   setTimeout(() => {
     if (juego !== este || modo !== "jugar") return;
-    const g = escena.planearGolpe(x, y, ultimo); g.lado = lado; este.golpes.push(g); este.listo = ultimo; escena.golpear(g); pista(""); navigator.vibrate?.(ultimo ? [60, 260, 220] : 45);
+    const g = escena.planearGolpe(x, y, ultimo); g.en = escena.aLocal(x, y); g.lado = lado; este.golpes.push(g); este.aciertos = n; este.listo = ultimo; escena.golpear(g); pintarMarcador(); pista(""); navigator.vibrate?.(ultimo ? [60, 260, 220] : 45);
     if (ultimo) terminar(este); else setTimeout(() => { este.esperando = false; }, 430);
   }, 100);
 }
 function tomarFoto() { // se toma sola a la mitad de cada golpe
   const este = juego, n = este.fotos.length, c = lienzo(ANCHO_ESC, ALTO_ESC); escena.dibujar(c.getContext("2d"), {}); este.fotos.push(fotoChica(c));
-  c.toBlob((b) => { if (!b) return; este.capturas[n] = b; if (juego !== este) return; guardarArchivo("capturas", este.capturas.filter(Boolean)); $("#tira").append(nuevo("li", {}, nuevo("img", { src: URL.createObjectURL(b), alt: `Golpe ${n + 1}` }))); este.trasFoto?.(); }, "image/jpeg", 0.88);
+  c.toBlob((b) => { if (!b) return; const g = este.golpes[n], t = rotulo(este.golpes, n); este.capturas[n] = { b, t }; if (juego !== este) return; $("#tira").append(nuevo("li", { className: g.falla ? "falla" : "" }, nuevo("img", { src: URL.createObjectURL(b), alt: t }))); este.trasFoto?.(); }, "image/jpeg", 0.88);
 }
 const dormir = (ms) => new Promise((r) => setTimeout(r, ms));
 
+function pintarMarcador() {
+  $("#aciertos").textContent = juego.aciertos; $("#fallas").replaceChildren(...Array.from({ length: FALLAS }, (_, i) => nuevo("i", { className: i < juego.fallas ? "va" : "" })));
+  $("#marcador").setAttribute("aria-label", `Aciertos: ${juego.aciertos}. Fallas: ${juego.fallas} de ${FALLAS}.`);
+}
+async function perder(este) { // no se arma video: la piñata sigue entera. El último video guardado no se toca.
+  const yo = vuelta; sonido.tocar("burla", 0.55); navigator.vibrate?.([40, 80, 40, 80, 160]);
+  await dormir(2500); if (yo !== vuelta) return;
+  mostrarFinal(este.capturas.filter(Boolean), este);
+}
 async function terminar(este) {
   const yo = vuelta; guardarArchivo("video", null); video = null; setTimeout(() => yo === vuelta && sonido.musica(este.cancion), 1500);
   await dormir(4600); if (yo !== vuelta) return;
-  mostrarFinal(este.capturas.filter(Boolean)); $("#armando").hidden = false; $(".barra i").style.transform = "scaleX(0)";
+  guardarArchivo("capturas", este.capturas.filter(Boolean)); mostrarFinal(este.capturas.filter(Boolean)); $("#armando").hidden = false; $(".barra i").style.transform = "scaleX(0)";
   try {
     await Promise.all([document.fonts.load("60px Chicle"), document.fonts.load("700 40px Rubik")]).catch(() => {});
     const v = await hacerVideo({ diseno: este.d, semilla: este.semilla, golpes: este.golpes, fotos: este.fotos, cancion: este.cancion, extra: escena.p.sonido, nombre: este.nombre, piezas: escena.p, fondo: escena.fondo, direccion: CORTA }, (p) => { if (yo === vuelta) $(".barra i").style.transform = `scaleX(${limitar(p, 0, 1)})`; }, () => yo !== vuelta);
@@ -187,10 +206,12 @@ async function terminar(este) {
 
 // ——— Final: video, fotos y compartir ———
 function avisar(t) { $("#aviso").textContent = t; $("#aviso").hidden = !t; }
-function mostrarFinal(capturas) {
-  anioVideo = NUEVO; $("#titulo-final").textContent = `¡Feliz año nuevo ${NUEVO}!`; ponerModo("final"); avisar(""); $("#armando").hidden = true; const v = $("#video"); v.hidden = true; v.removeAttribute("src"); $("#compartir").disabled = $("#bajar").disabled = true; $("#final").hidden = false; $("#final").scrollTop = 0;
+let perdida = false;
+function mostrarFinal(capturas, perdio = null) {
+  perdida = !!perdio; $("#final").classList.toggle("perdio", perdida); $("#perdiste").textContent = perdio ? `Fallaste ${FALLAS} veces y el ${VIEJO} sigue ahí colgado. ${perdio.aciertos ? `Le diste ${perdio.aciertos} ${perdio.aciertos === 1 ? "vez" : "veces"}.` : "No le diste ni una."} ¡Va de nuevo!` : "";
+  anioVideo = NUEVO; $("#titulo-final").textContent = perdio ? "¡Se te fue viva la piñata!" : `¡Feliz año nuevo ${NUEVO}!`; ponerModo("final"); avisar(""); $("#armando").hidden = true; const v = $("#video"); v.hidden = true; v.removeAttribute("src"); $("#compartir").disabled = $("#bajar").disabled = true; $("#final").hidden = false; $("#final").scrollTop = 0;
   album.forEach((u) => URL.revokeObjectURL(u)); album = [];
-  $("#album").replaceChildren(...capturas.map((b, i) => { const u = URL.createObjectURL(b), t = i === capturas.length - 1 ? "¡Se rompió!" : `Golpe ${i + 1}`; album.push(u); return nuevo("li", {}, nuevo("button", { type: "button", onclick: () => verFoto(b, u, i, t) }, nuevo("img", { src: u, alt: "" }), t)); }));
+  $("#album").replaceChildren(...capturas.map((q, i) => { const { b, t } = q.b ? q : { b: q, t: i === capturas.length - 1 ? "¡Se rompió!" : `Golpe ${i + 1}` }, u = URL.createObjectURL(b); album.push(u); return nuevo("li", {}, nuevo("button", { type: "button", onclick: () => verFoto(b, u, i, t) }, nuevo("img", { src: u, alt: "" }), t)); }));
 }
 let direccionVideo = "";
 function ponerVideo(d) {
@@ -200,7 +221,7 @@ function ponerVideo(d) {
 let relojRecado = 0;
 function recado(t) { const r = $("#recado"); r.textContent = t; r.classList.add("ver"); clearTimeout(relojRecado); relojRecado = setTimeout(() => r.classList.remove("ver"), 4200); }
 let anioVideo = NUEVO; // un video guardado conserva su año
-const mensaje = () => `¡Feliz año nuevo ${anioVideo}! 🪅 Así rompí mi piñata del ${anioVideo - 1}. Rompe la tuya en Adiós año viejo: ${PAGINA}`;
+const mensaje = () => perdida ? `¡Casi rompo mi piñata del ${VIEJO}! 🪅 A ver si tú sí le das en Adiós año viejo: ${PAGINA}` : `¡Feliz año nuevo ${anioVideo}! 🪅 Así rompí mi piñata del ${anioVideo - 1}. Rompe la tuya en Adiós año viejo: ${PAGINA}`;
 function descargar(blob, nombre) { const u = URL.createObjectURL(blob), a = nuevo("a", { href: u, download: nombre }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 60000); }
 async function copiar(t) { try { await navigator.clipboard.writeText(t); return true; } catch { return false; } }
 async function compartirArchivo(blob, nombre) {
@@ -215,7 +236,7 @@ async function mandarPagina() {
   recado((await copiar(PAGINA)) ? "Listo, copié la dirección de la página." : PAGINA);
 }
 let fotoActual = null;
-function verFoto(b, u, i) { fotoActual = [b, `pinata-golpe-${i + 1}.jpg`]; $("#foto img").src = u; $("#foto img").alt = `Captura del golpe ${i + 1}`; $("#video").pause(); $("#foto").showModal(); }
+function verFoto(b, u, i, t) { fotoActual = [b, `pinata-golpe-${i + 1}.jpg`]; $("#foto img").src = u; $("#foto img").alt = `Captura: ${t}`; $("#video").pause(); $("#foto").showModal(); }
 function aEditar() { vuelta++; juego = null; sonido.callar(); $("#video").pause(); $("#final").hidden = true; escena.t = 0; escena.reiniciar(); ponerModo("editar"); revisarUltimo(); }
 async function revisarUltimo() { const v = await leerArchivo("video"); document.querySelectorAll("[data-ultimo]").forEach((b) => { b.hidden = !v?.blob; }); }
 
@@ -224,15 +245,16 @@ function pintarNombre() { $("#arriba h1").textContent = document.title = nombre 
 $("#nombre").value = nombre; pintarNombre();
 $("#nombre").oninput = (e) => { nombre = limpio(e.target.value); guardar("nombre", nombre); pintarNombre(); };
 $("#nombre").onkeydown = (e) => { if (e.key === "Enter") e.target.blur(); }; $("#nombre").onblur = (e) => { e.target.value = nombre; };
-$("#romper").onclick = empezar; $("#otra").onclick = empezar; $("#editar").onclick = $("#cerrar-final").onclick = $("#volver").onclick = aEditar; $("#sorpresa").onclick = sorpresa;
+$("#romper").onclick = $("#otra").onclick = $("#reintentar").onclick = empezar; $("#editar").onclick = $("#cerrar-final").onclick = $("#volver").onclick = aEditar; $("#sorpresa").onclick = sorpresa;
 $("#compartir").onclick = () => video && compartirArchivo(video.blob, `feliz-${anioVideo}.` + video.ext); $("#bajar").onclick = () => { if (video) { descargar(video.blob, `feliz-${anioVideo}.` + video.ext); recado("Descargando tu video…"); } }; $("#enlace").onclick = mandarPagina;
 $("#foto-compartir").onclick = () => compartirArchivo(...fotoActual); $("#foto-bajar").onclick = () => descargar(...fotoActual); $("#foto-cerrar").onclick = () => $("#foto").close();
 const verUltimo = async () => { const [v, c] = [await leerArchivo("video"), await leerArchivo("capturas")]; if (!v?.blob) return; vuelta++; mostrarFinal(c || []); ponerVideo(v); };
 document.querySelectorAll("[data-ultimo]").forEach((b) => { b.onclick = verUltimo; });
 const pintarSonido = () => $("#sonido").setAttribute("aria-pressed", sonido.prendido); $("#sonido").onclick = () => { sonido.prendido = !sonido.prendido; guardar("sonido", sonido.prendido); pintarSonido(); if (sonido.prendido) { sonido.despertar(); sonido.tocar("golpe1"); } else sonido.callar(); }; pintarSonido();
-tela.addEventListener("pointerdown", (e) => { if (modo === "jugar") { e.preventDefault(); pegar(...aEscenario(e)); } else if (modo === "editar" && !quieto && escena) { const [x] = aEscenario(e); escena.om += x < 360 ? 0.3 : -0.3; escena.gv += x < 360 ? 1.4 : -1.4; } });
+tela.addEventListener("pointerdown", (e) => { if (modo === "jugar") { e.preventDefault(); if (e.isPrimary !== false && !e.button) pegar(...aEscenario(e)); } else if (modo === "editar" && !quieto && escena) { const [x] = aEscenario(e); escena.om += x < 360 ? 0.3 : -0.3; escena.gv += x < 360 ? 1.4 : -1.4; } });
 $("#parar").onclick = () => sonido.callar(); document.addEventListener("visibilitychange", () => { if (document.hidden) sonido.callar(); });
-$("#pegar").onclick = () => { const c = escena.centro(); pegar(c.x + alAzar(-150, 150), c.y + alAzar(-120, 130)); };
+// Con teclado no hay cómo apuntar: busca un lugar donde sí haya piñata.
+$("#pegar").onclick = () => { const c = escena.centro(); let x = c.x, y = c.y; for (let i = 0; i < 25; i++) { x = c.x + alAzar(-150, 150); y = c.y + alAzar(-120, 130); if (escena.toca(x, y)) break; } pegar(x, y); };
 addEventListener("resize", medir); new ResizeObserver(medir).observe($("#foro"));
 if (!PALETAS.some(esTema)) parte = ["bola"];
 if (!ABIERTA) { document.body.dataset.cerrada = ""; $("#vuelve").textContent = `La piñata ya se guardó. Vuelve el ${ABRE.dia} de ${["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"][ABRE.mes - 1]} para romper el ${VIEJO} y recibir el ${NUEVO}.`; }

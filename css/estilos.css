@@ -29,13 +29,20 @@ body:not([data-modo="editar"]) #parar { display: none; }
 #sonido .off, #sonido[aria-pressed="false"] .on { display: none; }
 #sonido .on { display: inline; }
 
-#pista { position: absolute; left: 50%; bottom: 17%; transform: translate(-50%, 0) rotate(-1.5deg); font: 400 1.9rem/1 Chicle, Rubik, sans-serif; color: var(--tinta); background: var(--papel); padding: .5rem 1.1rem .55rem; white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity .25s; }
+#pista { position: absolute; left: 50%; bottom: 17%; transform: translate(-50%, 0) rotate(-1.5deg); font: 400 1.9rem/1 Chicle, Rubik, sans-serif; color: var(--tinta); background: var(--papel); padding: .5rem 1.1rem .55rem; width: max-content; max-width: 94%; text-align: center; white-space: pre-line; pointer-events: none; opacity: 0; transition: opacity .25s; }
 #pista.ver { opacity: 1; }
-.visto-teclado { position: absolute; left: 50%; top: 5rem; transform: translateX(-50%); background: var(--papel); padding: .5rem 1rem; border-radius: 8px; }
+#marcador { position: absolute; left: 50%; top: calc(env(safe-area-inset-top) + 4.4rem); transform: translateX(-50%); display: flex; gap: 1.1rem; white-space: nowrap; background: rgba(8,26,53,.82); color: var(--papel); font-weight: 600; padding: .4rem 1rem; border-radius: 99px; pointer-events: none; }
+#marcador > span { display: flex; align-items: center; gap: .4rem; } #marcador b { font-size: 1.15rem; min-width: 1ch; }
+body:not([data-modo="jugar"]) #marcador { display: none; }
+#fallas { display: flex; gap: .25rem; }
+#fallas i { width: 1.1rem; height: 1.1rem; border-radius: 50%; border: 2px solid rgba(255,243,214,.6); }
+#fallas i.va { border-color: #ff6b57; background: linear-gradient(45deg, transparent 43%, #fff 43% 57%, transparent 57%), linear-gradient(-45deg, transparent 43%, #fff 43% 57%, transparent 57%), #d5281f; }
+.visto-teclado { position: absolute; left: 50%; top: 7.5rem; transform: translateX(-50%); background: var(--papel); padding: .5rem 1rem; border-radius: 8px; }
 .visto-teclado:not(:focus-visible), body:not([data-modo="jugar"]) .visto-teclado { opacity: 0; pointer-events: none; }
 #tira { position: absolute; left: 0; right: 0; bottom: calc(env(safe-area-inset-bottom) + .75rem); display: flex; justify-content: center; list-style: none; padding: 0 .5rem; pointer-events: none; }
 #tira li { flex: 0 1 48px; min-width: 0; margin: 0 -3px; padding: 3px 3px 9px; background: #fffaf0; rotate: -4deg; animation: caer .3s cubic-bezier(.3,1.6,.5,1) both; }
 #tira li:nth-child(even) { rotate: 5deg; }
+#tira li.falla { background: #ff8a78; }
 #tira img { width: 100%; aspect-ratio: 5/6; object-fit: cover; display: block; }
 [data-modo="editar"] #tira, [data-modo="final"] #tira { display: none; }
 @keyframes caer { from { transform: translateY(-60px) scale(1.6); opacity: 0; } }
@@ -136,6 +143,8 @@ body:not([data-modo="editar"]) #panel { transform: translateY(110%); visibility:
 #final h3 { font-size: 1.6rem; margin: 1.5rem 0 .5rem; }
 .cerrar { position: absolute; right: .75rem; top: 1.4rem; background: var(--papel2); }
 #video { display: block; height: min(54vh, 560px); aspect-ratio: 9/16; margin: 0 auto 1rem; background: var(--noche); border-radius: 10px; }
+#final:not(.perdio) #otra-vez, #final.perdio .del-video, #final.perdio #otra { display: none; }
+#perdiste { font-size: 1.05rem; margin-bottom: 1rem; } #reintentar { width: 100%; }
 #armando { padding: 1.2rem 0 1.4rem; font-weight: 600; }
 .barra { height: 18px; background: var(--papel2); margin-top: .6rem; border-radius: 4px; overflow: hidden; }
 .barra i { display: block; height: 100%; width: 100%; transform-origin: 0 0; transform: scaleX(0); background: repeating-linear-gradient(115deg, var(--p1) 0 14px, var(--p2) 14px 28px, var(--p3) 28px 42px); transition: transform .2s linear; }

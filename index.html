@@ -9,13 +9,13 @@
 <meta property="og:type" content="website">
 <meta property="og:title" content="Adiós año viejo">
 <meta property="og:description" content="Decora tu piñata, rómpela a palazos y comparte tu video de feliz año nuevo.">
-<meta property="og:image" content="https://creativedition.github.io/adiosviejo/vista.jpg?v=12">
+<meta property="og:image" content="https://creativedition.github.io/adiosviejo/vista.jpg?v=13">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="icono-192.png?v=12"><link rel="apple-touch-icon" href="icono-192.png?v=12">
+<link rel="icon" href="icono-192.png?v=13"><link rel="apple-touch-icon" href="icono-192.png?v=13">
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="preload" href="fuentes/chicle.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="css/estilos.css?v=12">
+<link rel="stylesheet" href="css/estilos.css?v=13">
 <script type="importmap">{"imports":{"mediabunny":"./vendor/mediabunny.min.js"}}</script>
 </head>
 <body data-modo="editar">
@@ -39,6 +39,7 @@
       <button class="redondo" id="sonido" aria-label="Sonido" aria-pressed="true"><svg><use href="#i-sonido"/></svg></button>
     </header>
     <button class="redondo" id="parar" aria-label="Parar la música" hidden><svg><use href="#i-parar"/></svg></button>
+    <p id="marcador" role="img"><span>Aciertos <b id="aciertos">0</b></span><span>Fallas <span id="fallas"></span></span></p>
     <p id="pista" role="status"></p>
     <button id="pegar" class="visto-teclado">Pegarle a la piñata</button>
     <ol id="tira" aria-label="Capturas de cada golpe"></ol>
@@ -92,10 +93,11 @@
     <div class="flecos" aria-hidden="true"></div>
     <button class="redondo cerrar" id="cerrar-final" aria-label="Cerrar"><svg><use href="#i-cerrar"/></svg></button>
     <h2 id="titulo-final">¡Feliz año nuevo!</h2>
+    <div id="otra-vez"><p id="perdiste"></p><button id="reintentar" class="fuerte">Reintentar</button></div>
     <div id="armando" role="status"><p>Armando tu video…</p><div class="barra"><i></i></div></div>
     <video id="video" playsinline controls loop hidden></video>
     <p id="aviso" hidden></p>
-    <div class="botones">
+    <div class="botones del-video">
       <button id="compartir" class="fuerte" disabled><svg><use href="#i-compartir"/></svg>Compartir video</button>
       <button id="bajar" class="suave" disabled><svg><use href="#i-bajar"/></svg>Descargar</button>
       <button id="enlace" class="suave">Mandar solo la página</button>
@@ -111,7 +113,7 @@
 </main>
 <noscript>Para romper la piñata hay que tener JavaScript encendido.</noscript>
 <script>window.INSTALAR = { nombre: "Adiós año viejo", icono: "Año viejo" };</script>
-<script defer src="js/instalar.js?v=12"></script>
-<script type="module" src="js/app.js?v=12"></script>
+<script defer src="js/instalar.js?v=13"></script>
+<script type="module" src="js/app.js?v=13"></script>
 </body>
 </html>

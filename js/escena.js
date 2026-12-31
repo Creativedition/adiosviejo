@@ -1,13 +1,16 @@
 // La fiesta: patio, piñata colgada, palazos, dulces y cohetes. Todo en un escenario de 720 × 1280.
 // Con el mismo diseño, la misma semilla y los mismos golpes sale siempre igual; por eso el video repite el juego.
 import { TAU, azar, lienzo, mezclar, limitar, suave, rebote, claro, oscuro, alfa, variar } from "./base.js";
-import { coloresDe, poner } from "./pinata.js?v=12";
-import { hacerPiezas } from "./figuras.js?v=12";
+import { coloresDe, poner } from "./pinata.js?v=13";
+import { hacerPiezas } from "./figuras.js?v=13";
 
 export const ANCHO_ESC = 720, ALTO_ESC = 1280;
 const CUERDA_X = 360, CUERDA_Y = -170, LARGO = 720, PISO = 1090;
+const LEJOS = 950, MIRA = 600; // perspectiva: distancia al ojo y altura a la que mira
 export const REVIENTA = 0.34; // el último golpe se congela este rato y luego truena
 const GRITOS = ["¡ZAS!", "¡PUM!", "¡CUAS!", "¡TOMA!", "¡MOLES!", "¡PAZ!", "¡CRACK!"];
+const GRITOS_FALLA = ["¡FALLASTE!", "¡AL AIRE!", "¡UUUY!", "¡NI CERCA!"];
+const MARGEN = { anio: 32 }; // cuánto perdona el dedo alrededor de cada figura
 const FONDO = { x: -520, y: -280, w: 1760, h: 1880 };
 
 // ——— Patio de noche ———
@@ -113,17 +116,28 @@ export class Escena {
     if (antes && (antes.figura !== this.p.figura || antes.partes.length !== this.p.partes.length)) this.reiniciar(); else this.cuerpos?.forEach((q, i) => q.hoyos.length && this.danar(i));
   }
   reiniciar() {
-    this.r = azar(this.semilla); this.th = 0; this.om = 0; this.gi = 0; this.gv = 0;
+    this.r = azar(this.semilla); this.th = 0; this.om = 0; this.fo = 0; this.fv = 0; this.gi = 0; this.gv = 0;
     this.partes = this.p.partes.map(() => ({ puesto: true, flojo: 0, vence: 0, flojoA: 0, cuelga: 0, cv: 0 }));
     this.cuerpos = this.p.cuerpos.map(() => ({ puesto: true, hoyos: [], danada: null, g: 0, v: 0, m: 0 }));
     this.nums = [0, 1, 2, 3].map(() => ({ g: 0, v: 0, m: 0, y: 0 }));
     this.sueltos = []; this.papel = []; this.cohetes = []; this.palo = null; this.rota = 0; this.golpes = 0; this.destello = 0; this.temblor = 0;
     this.proxCohete = 0; this.finT = -1;
-    this.pausa = 0; this.imp = 9; this.ultimo = null; this.fotoEn = -1; this.tocaFoto = false; this.grito = "";
+    this.pausa = 0; this.imp = 9; this.ultimo = null; this.fotoEn = -1; this.tocaFoto = false; this.grito = ""; this.fallo = false; this.fallas = 0;
   }
-  centro() { const a = this.th + 0.024 * Math.sin(this.t * 1.9); return { x: CUERDA_X + Math.sin(a) * LARGO, y: CUERDA_Y + Math.cos(a) * LARGO, a: -a * 0.9 + this.gi }; }
-  aLocal(x, y) { const c = this.centro(), dx = x - c.x, dy = y - c.y, k = Math.cos(-c.a), s = Math.sin(-c.a); return [dx * k - dy * s, dx * s + dy * k]; }
-  toca(x, y) { const [a, b] = this.aLocal(x, y); return !this.rota && Math.hypot(a, b) < this.p.alcance; }
+  // Dónde cuelga. fo es el ángulo hacia el fondo: al irse para atrás se ve más chica y más arriba (e = tamaño).
+  centro() {
+    const a = this.th + 0.024 * Math.sin(this.t * 1.9), l = LARGO * Math.cos(this.fo), e = LEJOS / (LEJOS + LARGO * Math.sin(this.fo));
+    return { x: CUERDA_X + Math.sin(a) * l * e, y: MIRA + (CUERDA_Y + Math.cos(a) * l - MIRA) * e, a: -a * 0.9 + this.gi, e };
+  }
+  mundo(x, y, c = this.centro()) { const k = Math.cos(c.a) * c.e, s = Math.sin(c.a) * c.e; return [c.x + x * k - y * s, c.y + x * s + y * k]; }
+  aLocal(x, y) { const c = this.centro(), dx = (x - c.x) / c.e, dy = (y - c.y) / c.e, k = Math.cos(-c.a), s = Math.sin(-c.a); return [dx * k - dy * s, dx * s + dy * k]; }
+  // ¿Le dio? Se dibuja el pedacito de piñata que quedó bajo el dedo: cuenta si hay piñata ahí o a un margen chico.
+  toca(x, y) {
+    const [a, b] = this.aLocal(x, y), m = MARGEN[this.p.figura] || 18; if (this.rota || Math.hypot(a, b) > 420) return false;
+    const n = 24, c = lienzo(n, n), q = c.getContext("2d"), z = n / 2 / m; q.scale(z, z); q.translate(m - x, m - y); this.dibujarPinata(q, this.centro());
+    const d = q.getImageData(0, 0, n, n).data; for (let j = 0; j < n; j++) for (let i = 0; i < n; i++) if (d[(j * n + i) * 4 + 3] > 90 && Math.hypot(i + 0.5 - n / 2, j + 0.5 - n / 2) <= n / 2) return true;
+    return false;
+  }
 
   // Levanta el palo; el golpe llega 0.1 s después.
   alzarPalo(x, y, lado) { this.palo = { x, y, lado, t: 0 }; }
@@ -143,8 +157,8 @@ export class Escena {
   }
 
   golpear(g) {
-    const r = azar(g.semilla), c = this.centro(), k = Math.cos(c.a), s = Math.sin(c.a), mundo = (x, y) => [c.x + x * k - y * s, c.y + x * s + y * k];
-    this.golpes++; this.om += g.lado * r.entre(0.66, 0.84); this.gv += g.lado * r.entre(3.2, 4.6); this.temblor = 1; this.destello = 1; this.golpeEn = { x: g.x, y: g.y, a: r() * TAU };
+    const r = azar(g.semilla), c = this.centro(), mundo = (x, y) => this.mundo(x, y, c);
+    this.fallo = false; this.golpes++; this.om += g.lado * r.entre(0.5, 0.66); this.fv = Math.max(0, this.fv) * 0.25 + r.entre(2.7, 3.2) * (this.sinTemblor ? 0.4 : 1); this.gv += g.lado * r.entre(3.2, 4.6); this.temblor = 1; this.destello = 1; this.golpeEn = { x: g.x, y: g.y, a: r() * TAU };
     for (const p of this.partes) p.cv += -g.lado * r.entre(5, 10);
     const qc = this.p.cuerpos[g.cuerpo], ec = this.cuerpos[g.cuerpo];
     this.imp = 0; this.golpeLado = g.lado; this.pausa = g.ultimo ? REVIENTA : 0.085; this.fotoEn = g.ultimo ? REVIENTA + 0.13 : 0.1; this.lineas = r.entero(1, 1e6);
@@ -157,15 +171,21 @@ export class Escena {
     this.tirarDulces(r, r.entero(2, 4), hx, hy, 260);
     for (const i of g.caen) this.soltarParte(r, i, mundo, c, 1);
     for (const i of g.aflojan) { const p = this.partes[i]; p.flojo = 1; p.vence = (Math.cos(this.p.partes[i].a) >= 0 ? 1 : -1) * r.entre(0.3, 0.5); }
-    if (g.cuerpoCae >= 0) { ec.puesto = false; const [x, y] = mundo(qc.x, qc.y); this.sueltos.push({ tipo: "cuerpo", i: g.cuerpo, x, y, vx: Math.sign(qc.x) * r.entre(60, 200), vy: -r.entre(160, 280), a: c.a + ec.g, va: r.entre(-3, 3), piso: r.entre(PISO + 10, PISO + 60), b: 0.22 }); this.tirarPapel(r, 26, x, y, 340); }
+    if (g.cuerpoCae >= 0) { ec.puesto = false; const [x, y] = mundo(qc.x, qc.y); this.sueltos.push({ tipo: "cuerpo", i: g.cuerpo, z: c.e, x, y, vx: Math.sign(qc.x) * r.entre(60, 200), vy: -r.entre(160, 280), a: c.a + ec.g, va: r.entre(-3, 3), piso: r.entre(PISO + 10, PISO + 60), b: 0.22 }); this.tirarPapel(r, 26, x, y, 340); }
     if (this.p.burbujas) this.tirarBurbujas(r, 9, hx, hy);
     const n = this.nums[r.entero(0, 3)]; n.m = limitar(n.m + (r() < 0.5 ? -1 : 1) * r.entre(0.16, 0.34), -0.6, 0.6); n.y += r.entre(3, 9);
     for (const q of this.nums) q.v += g.lado * r.entre(1, 4);
   }
 
+  // Palazo al aire: no rompe nada ni mueve el sorteo; la piñata solo se mece con el vientecito.
+  fallar(g) {
+    this.fallo = true; this.imp = 0; this.golpeLado = g.lado; this.golpeEn = { x: g.x, y: g.y, a: 0 }; this.lineas = 1 + ((this.semilla * 7 + this.fallas * 131) % 999983);
+    this.pausa = 0.085; this.fotoEn = 0.1; this.om += g.lado * 0.09; this.grito = GRITOS_FALLA[(this.semilla + this.fallas++) % GRITOS_FALLA.length];
+  }
+
   soltarParte(r, i, mundo, c, f) {
     const q = this.p.partes[i], p = this.partes[i]; p.puesto = false; const [x, y] = mundo(q.x + Math.cos(q.a) * q.cm, q.y + Math.sin(q.a) * q.cm), haciaFuera = Math.atan2(q.y + Math.sin(q.a) * q.cm, q.x + Math.cos(q.a) * q.cm) + c.a, a = (q.quieta ? 0 : q.a) + c.a;
-    this.sueltos.push({ tipo: "parte", i, x, y, vx: Math.cos(haciaFuera) * 260 * f + r.entre(-60, 60), vy: Math.sin(haciaFuera) * 240 * f - r.entre(180, 320), a, va: r.entre(-5, 5), piso: r.entre(PISO + 10, PISO + 90), b: 0.25, reposo: q.boca ? (r() < 0.5 ? 0.12 : Math.PI - 0.12) : undefined });
+    this.sueltos.push({ tipo: "parte", i, z: c.e, x, y, vx: Math.cos(haciaFuera) * 260 * f + r.entre(-60, 60), vy: Math.sin(haciaFuera) * 240 * f - r.entre(180, 320), a, va: r.entre(-5, 5), piso: r.entre(PISO + 10, PISO + 90), b: 0.25, reposo: q.boca ? (r() < 0.5 ? 0.12 : Math.PI - 0.12) : undefined });
     this.tirarPapel(r, 12, x, y, 260);
   }
   tirarBurbujas(r, n, x, y) { for (let k = 0; k < n; k++) this.papel.push({ burbuja: true, x: x + r.entre(-90, 90), y: y + r.entre(-60, 60), vx: r.entre(-60, 60), vy: -r.entre(60, 220), a: 0, va: 0, w: r.entre(7, 24), h: 0, f: r() * TAU, vida: r.entre(1.6, 4), piso: 9999 }); }
@@ -182,7 +202,7 @@ export class Escena {
     this.partes.forEach((p, i) => p.puesto && this.soltarParte(r, i, mundo, c, 1.9));
     const vivos = this.cuerpos.map((q, i) => i).filter((i) => this.cuerpos[i].puesto), n = Math.max(3, Math.round(8 / vivos.length));
     for (const i of vivos) this.partir(r, i, n, mundo, c);
-    this.p.numeros.forEach((q, k) => { const [x, y] = mundo(q.x, q.y); this.sueltos.push({ tipo: "numero", i: k, x, y, vx: (k - 1.5) * 150 + r.entre(-40, 40), vy: -r.entre(330, 560), a: c.a, va: r.entre(-7, 7), piso: r.entre(PISO + 30, PISO + 140), b: 0.3 }); });
+    this.p.numeros.forEach((q, k) => { const [x, y] = mundo(q.x, q.y); this.sueltos.push({ tipo: "numero", i: k, z: c.e, x, y, vx: (k - 1.5) * 150 + r.entre(-40, 40), vy: -r.entre(330, 560), a: c.a, va: r.entre(-7, 7), piso: r.entre(PISO + 30, PISO + 140), b: 0.3 }); });
     this.tirarDulces(r, 70, c.x, c.y, 620); this.tirarPapel(r, 190, c.x, c.y, 800); if (this.p.burbujas) this.tirarBurbujas(r, 60, c.x, c.y);
   }
   // Hace gajos un cuerpo, con la orilla rota.
@@ -193,7 +213,7 @@ export class Escena {
       const zig = (an) => [0.28, 0.54].map((t, j) => { const l = q * t, o = (azar(Math.round((an * 1000 + 9000) % 6283) + j)() - 0.5) * 26; return [Math.cos(an) * l - Math.sin(an) * o, Math.sin(an) * l + Math.cos(an) * o]; });
       pts.push(...zig(a % TAU)); for (let t = 0; t <= 5; t++) { const an = mezclar(a, b, t / 5); pts.push([Math.cos(an) * q, Math.sin(an) * q]); } pts.push(...zig(b % TAU).reverse());
       const cx = Math.cos(m) * Q.r * 0.6, cy = Math.sin(m) * Q.r * 0.6, [x, y] = mundo(Q.x + cx, Q.y + cy), am = m + c.a, solo = this.p.cuerpos.length === 1 ? 0 : 1;
-      this.sueltos.push({ tipo: "gajo", c: i, pts, cx, cy, x, y, vx: Math.cos(am) * r.entre(240, 470) + solo * Math.cos(fuera) * 160, vy: Math.sin(am) * r.entre(200, 380) - r.entre(180, 330) + solo * Math.sin(fuera) * 120, a: c.a, va: r.entre(-6, 6), piso: r.entre(PISO + 10, PISO + 130), b: 0.2 });
+      this.sueltos.push({ tipo: "gajo", c: i, z: c.e, pts, cx, cy, x, y, vx: Math.cos(am) * r.entre(240, 470) + solo * Math.cos(fuera) * 160, vy: Math.sin(am) * r.entre(200, 380) - r.entre(180, 330) + solo * Math.sin(fuera) * 120, a: c.a, va: r.entre(-6, 6), piso: r.entre(PISO + 10, PISO + 130), b: 0.2 });
     });
   }
 
@@ -221,13 +241,14 @@ export class Escena {
     if (this.palo) { this.palo.t += h; if (this.palo.t > 0.42) this.palo = null; }
     if (this.pausa > 0) { this.pausa -= h; if (this.pausa <= 0 && this.ultimo) this.romper(this.ultimo); return; } // cuadro congelado, como en el anime
     this.t += h; this.om += (-11 * this.th - 0.95 * this.om) * h; this.th += this.om * h;
+    this.fv += (-22 * this.fo - 2.3 * this.fv) * h; this.fo = limitar(this.fo + this.fv * h, -0.35, 0.62); // se va hacia atrás, regresa pasándose tantito y se calma
     this.gv += (-70 * this.gi - 4.2 * this.gv) * h; this.gi += this.gv * h;
     this.destello = Math.max(0, this.destello - h * 7); this.temblor = Math.max(0, this.temblor - h * 4);
     for (const p of this.partes) { p.cv += (-46 * p.cuelga - 3.2 * p.cv - this.om * 9) * h; p.cuelga = limitar(p.cuelga + p.cv * h, -1.3, 1.3); p.flojoA += ((p.flojo ? p.vence : 0) - p.flojoA) * Math.min(1, h * 9); }
     for (const n of this.cuerpos) { n.v += (-60 * (n.g - n.m) - 4 * n.v) * h; n.g += n.v * h; }
     for (const n of this.nums) { n.v += (-120 * (n.g - n.m) - 7 * n.v) * h; n.g += n.v * h; }
     for (const s of this.sueltos) {
-      if (s.quieto) continue; s.vy += 1500 * h; s.vx *= 1 - 0.35 * h; s.x += s.vx * h; s.y += s.vy * h; s.a += s.va * h;
+      if (s.z < 1) s.z = Math.min(1, s.z + h * 1.6); else if (s.z > 1) s.z = Math.max(1, s.z - h * 1.6); if (s.quieto) continue; s.vy += 1500 * h; s.vx *= 1 - 0.35 * h; s.x += s.vx * h; s.y += s.vy * h; s.a += s.va * h;
       if (s.x < 24 && s.vx < 0) s.vx *= -0.4; if (s.x > 696 && s.vx > 0) s.vx *= -0.4;
       if (s.y > s.piso && s.vy > 0) {
         s.y = s.piso; s.vx *= 0.55; s.va *= 0.45; if (s.vy < 130) { s.quieto = true; s.vy = 0; } else s.vy *= -s.b;
@@ -255,33 +276,34 @@ export class Escena {
   dibujar(c, { conTexto = true } = {}) {
     c.save();
     if (this.temblor > 0 && !this.sinTemblor) c.translate(Math.sin(this.t * 95) * 7 * this.temblor, Math.cos(this.t * 83) * 5 * this.temblor);
-    const im = this.imp, g0 = this.golpeEn, zoom = g0 && !this.sinTemblor ? 1 + (this.ultimo ? 0.16 * suave(im / REVIENTA) : (this.rota ? 0.16 : 0.1) * Math.exp(-im * 7)) : 1;
+    const im = this.imp, g0 = this.golpeEn, zoom = g0 && !this.fallo && !this.sinTemblor ? 1 + (this.ultimo ? 0.16 * suave(im / REVIENTA) : (this.rota ? 0.16 : 0.1) * Math.exp(-im * 7)) : 1;
     if (zoom > 1.001) { c.translate(g0.x, g0.y); c.scale(zoom, zoom); c.translate(-g0.x, -g0.y); }
     c.drawImage(this.fondo, FONDO.x, FONDO.y);
     this.dibujarCohetes(c);
     this.dibujarRafaga(c);
     const ce = this.centro();
     // sombra en el piso
-    if (!this.rota) { c.fillStyle = "rgba(30,6,8,.3)"; c.beginPath(); c.ellipse(ce.x, PISO + 46, 168, 24, 0, 0, TAU); c.fill(); }
+    if (!this.rota) { c.fillStyle = "rgba(30,6,8,.3)"; c.beginPath(); c.ellipse(ce.x, MIRA + (PISO + 46 - MIRA) * ce.e, 168 * ce.e, 24 * ce.e, 0, 0, TAU); c.fill(); }
     for (const s of this.sueltos) if (s.quieto) this.dibujarSuelto(c, s);
     // mecate
-    const sinPeso = this.rota ? Math.sin(this.t * 9) * 26 * Math.exp(-this.finT * 1.2) : 0, tope = this.rota ? 330 : ce.y - Math.cos(ce.a) * this.p.cuerda, tx = this.rota ? ce.x * 0.6 + 144 + sinPeso : ce.x + Math.sin(ce.a) * this.p.cuerda;
+    const sinPeso = this.rota ? Math.sin(this.t * 9) * 26 * Math.exp(-this.finT * 1.2) : 0, tope = this.rota ? 330 : ce.y - Math.cos(ce.a) * this.p.cuerda * ce.e, tx = this.rota ? ce.x * 0.6 + 144 + sinPeso : ce.x + Math.sin(ce.a) * this.p.cuerda * ce.e;
     for (const [w, col] of [[9, "#7d5a2b"], [6, "#e3c07c"]]) { c.strokeStyle = col; c.lineWidth = w; c.beginPath(); c.moveTo(CUERDA_X, -400); c.quadraticCurveTo(CUERDA_X + sinPeso * 0.7, tope * 0.55, tx, tope); c.stroke(); }
     if (this.rota) { c.fillStyle = "#e3c07c"; c.beginPath(); c.arc(tx, tope, 9, 0, TAU); c.fill(); } else this.dibujarPinata(c, ce);
     if (this.ultimo) this.dibujarRayos(c, ce);
     if (this.palo) this.dibujarPalo(c);
     for (const s of this.sueltos) if (!s.quieto) this.dibujarSuelto(c, s);
-    if (this.destello > 0) this.dibujarDestello(c);
+    if (this.destello > 0 && !this.fallo) this.dibujarDestello(c);
+    if (this.fallo && im < 0.5) this.dibujarAire(c);
     if (this.finT >= 0) this.dibujarNuevo(c, conTexto);
     for (const p of this.papel) { if (p.burbuja) { this.dibujarBurbuja(c, p); continue; } c.save(); c.globalAlpha = limitar(p.vida * 2, 0, 1); c.translate(p.x, p.y); c.rotate(p.a); c.scale(1, p.y >= p.piso ? 0.5 : 0.35 + 0.65 * Math.abs(Math.cos(p.f))); c.fillStyle = p.c; c.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); c.restore(); }
     this.dibujarGrito(c);
     c.restore();
     // cuadro de impacto: un instante en negativo
-    if (im < (this.rota ? 0.05 : 0.034) && !this.sinTemblor) { c.save(); c.globalCompositeOperation = "difference"; c.fillStyle = "#fff"; c.fillRect(FONDO.x, FONDO.y, FONDO.w, FONDO.h); c.restore(); }
+    if (im < (this.rota ? 0.05 : 0.034) && !this.fallo && !this.sinTemblor) { c.save(); c.globalCompositeOperation = "difference"; c.fillStyle = "#fff"; c.fillRect(FONDO.x, FONDO.y, FONDO.w, FONDO.h); c.restore(); }
   }
   dibujarPinata(c, ce) {
-    const P = this.p, e = P.esc; c.save(); c.translate(ce.x, ce.y);
-    const im = this.imp, ap = this.ultimo ? 0.1 + 0.05 * Math.sin(im * 90) : im < 1.4 ? 0.24 * Math.exp(-im * 5) * Math.cos(im * 21) : 0, res = 0.012 * Math.sin(this.t * 3.8); // se aplasta y se estira
+    const P = this.p, e = P.esc; c.save(); c.translate(ce.x, ce.y); c.scale(ce.e, ce.e * Math.cos(this.fo * 0.7));
+    const im = this.imp, ap = this.fallo ? 0 : this.ultimo ? 0.1 + 0.05 * Math.sin(im * 90) : im < 1.4 ? 0.24 * Math.exp(-im * 5) * Math.cos(im * 21) : 0, res = 0.012 * Math.sin(this.t * 3.8); // se aplasta y se estira
     c.scale(1 - ap - res, 1 + ap * 0.72 + res); c.rotate(ce.a);
     if (P.fijo) poner(c, P.fijo, e, P.fijo.ox, P.fijo.oy);
     P.partes.forEach((q, i) => (q.detras || q.boca) && this.dibujarParte(c, i, ce));
@@ -302,7 +324,7 @@ export class Escena {
     c.save(); c.globalAlpha = limitar(p.vida * 2, 0, 1) * 0.9; c.translate(p.x, p.y); const g = c.createRadialGradient(-p.w * 0.3, -p.w * 0.35, p.w * 0.1, 0, 0, p.w); g.addColorStop(0, "rgba(255,255,255,.85)"); g.addColorStop(0.45, "rgba(255,244,200,.12)"); g.addColorStop(1, "rgba(255,225,140,.6)"); c.fillStyle = g; c.beginPath(); c.arc(0, 0, p.w, 0, TAU); c.fill(); c.strokeStyle = "rgba(255,250,225,.8)"; c.lineWidth = 1.5; c.stroke(); c.restore();
   }
   dibujarSuelto(c, s) {
-    c.save(); c.translate(s.x, s.y); c.rotate(s.a);
+    c.save(); c.translate(s.x, s.y); c.rotate(s.a); if (s.z !== undefined && s.z !== 1) c.scale(s.z, s.z); // lo que cae viene del tamaño que tenía la piñata
     if (s.tipo === "dulce") { const z = dulces[s.i], w = z.w * s.e; c.drawImage(z.c, -w, -w, w * 2, w * 2); }
     else if (s.tipo === "parte") {
       const q = this.p.partes[s.i], e = this.p.esc; if (q.quieta) c.translate(-Math.cos(q.a) * q.cm, -Math.sin(q.a) * q.cm); else c.translate(-q.cm, 0); poner(c, q, e, q.ox, q.oy);
@@ -327,7 +349,7 @@ export class Escena {
   // Fondo de velocidad detrás de la piñata en el golpe.
   dibujarRafaga(c) {
     const im = this.imp, dura = this.ultimo ? 9 : this.rota ? 0.42 : 0.26; if (!this.golpeEn || im > dura) return;
-    const a = this.ultimo ? 1 : limitar((dura - im) / (dura * 0.55), 0, 1), g = this.golpeEn, r = azar(this.lineas + Math.floor(im * 22)), L = 1700, [k1, k2] = [this.colores[0], this.colores[1] || "#ffc21a"];
+    const a = this.ultimo ? 1 : limitar((dura - im) / (dura * 0.55), 0, 1), g = this.golpeEn, r = azar(this.lineas + Math.floor(im * 22)), L = 1700, [k1, k2] = this.fallo ? ["#2a5f86", "#8fc4dc"] : [this.colores[0], this.colores[1] || "#ffc21a"];
     c.save(); c.globalAlpha = a; c.translate(g.x, g.y); c.fillStyle = this.ultimo ? "#1a0a14" : oscuro(k1, 0.25); c.fillRect(-L, -L, L * 2, L * 2);
     const n = 26, gi = r() * TAU; for (let i = 0; i < n; i++) { const b = gi + (i * TAU) / n, w = (TAU / n) * r.entre(0.22, 0.5); c.fillStyle = this.ultimo ? (i % 2 ? "#fff6df" : oscuro(k1, 0.1)) : i % 3 ? claro(k2, 0.25) : "#fffdf5"; c.beginPath(); c.moveTo(Math.cos(b) * 60, Math.sin(b) * 60); c.lineTo(Math.cos(b - w) * L, Math.sin(b - w) * L); c.lineTo(Math.cos(b + w) * L, Math.sin(b + w) * L); c.fill(); }
     c.restore();
@@ -341,10 +363,15 @@ export class Escena {
   dibujarGrito(c) {
     const im = this.imp, dura = this.rota ? 1.05 : 0.6; if (!this.grito || im > dura || im < 0.02) return;
     const g = this.golpeEn, e = im < 0.16 ? 1.7 - 0.7 * suave(im / 0.12) : 1, sale = suave((im - dura + 0.14) / 0.14), tam = this.rota ? 150 : 138;
-    const x = this.rota ? 360 : g.x < 360 ? 262 : 458, y = this.rota ? 930 : g.y > 520 ? 330 : 860;
+    const x = this.rota || this.fallo ? 360 : g.x < 360 ? 262 : 458, y = this.rota ? 930 : g.y > 520 ? 330 : 860;
     c.save(); c.translate(x + Math.sin(im * 120) * 5 * (1 - im / dura), y); c.rotate(this.rota ? -0.06 : g.x < 360 ? -0.16 : 0.13); c.transform(1, 0, -0.16, 1, 0, 0); c.scale(e * (1 - sale), e * (1 - sale) * 1.12);
     c.font = `${tam}px Chicle`; c.textAlign = "center"; c.textBaseline = "middle"; c.lineJoin = "miter"; c.miterLimit = 3; const an = c.measureText(this.grito).width, k = Math.min(1, 640 / an); c.scale(k, k);
-    c.strokeStyle = "#1a0a14"; c.lineWidth = 40; c.strokeText(this.grito, 6, 8); c.strokeStyle = "#fffdf5"; c.lineWidth = 24; c.strokeText(this.grito, 0, 0); c.strokeStyle = "#d5281f"; c.lineWidth = 9; c.strokeText(this.grito, 0, 0); c.fillStyle = "#ffd21f"; c.fillText(this.grito, 0, 0); c.restore();
+    c.strokeStyle = "#1a0a14"; c.lineWidth = 40; c.strokeText(this.grito, 6, 8); c.strokeStyle = "#fffdf5"; c.lineWidth = 24; c.strokeText(this.grito, 0, 0); c.strokeStyle = this.fallo ? "#17497d" : "#d5281f"; c.lineWidth = 9; c.strokeText(this.grito, 0, 0); c.fillStyle = this.fallo ? "#a9e4ff" : "#ffd21f"; c.fillText(this.grito, 0, 0); c.restore();
+  }
+  dibujarAire(c) { // rizos de viento donde no había nada
+    const g = this.golpeEn, k = 1 - this.imp / 0.5; c.save(); c.translate(g.x, g.y); c.scale(g.x < 360 ? -1 : 1, 1); c.lineCap = "round"; c.globalAlpha = Math.min(1, k * 2);
+    for (const [w, col] of [[15, "#17395a"], [8, "#fffdf5"]]) { c.strokeStyle = col; c.lineWidth = w; for (const [y, l, q] of [[-38, 70, 17], [0, 104, 22], [38, 58, 14]]) { const v = (1 - k) * 46; c.beginPath(); c.moveTo(-l + v, y); c.lineTo(l * 0.35 + v, y); c.arc(l * 0.35 + v, y - q, q, Math.PI / 2, -Math.PI * 0.85, true); c.stroke(); } }
+    c.restore();
   }
   dibujarDestello(c) {
     const g = this.golpeEn, f = this.rota ? 3.2 : 1, k = this.destello, q = (74 + (1 - k) * 60) * f; c.save(); c.translate(g.x, g.y); c.rotate(g.a); c.globalAlpha = Math.min(1, k * 1.6);

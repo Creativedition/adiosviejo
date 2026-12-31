@@ -415,17 +415,32 @@ function cerrar(p) { // sin picos que truenen en la bocina
   return [p.i, p.d];
 }
 
-// Pista completa del video. golpes: segundos en que cae cada palazo; el último la rompe.
-export function pistaVideo(dur, golpes, tNuevo, id, extra) {
-  const p = new Pista(dur), mus = new Pista(dur), fin = golpes[golpes.length - 1];
+// Corneta de burla al perder: "tun, tun, tuuun", dos notas cortas y una larga que se desinfla. Melodía propia.
+function burla(p, t) {
+  for (const [en, dura, de, a, v] of [[0, 0.26, 57, 56.6, 0.3], [0.36, 0.26, 53, 52.6, 0.32], [0.74, 1.7, 48, 43.5, 0.36]]) {
+    let f = 0; const larga = dura > 1;
+    p.poner(t + en, dura, 1, 0, (u) => {
+      const k = u / dura, tiembla = larga ? Math.sin(u * 2 * Math.PI * 5.2) * 0.55 * Math.min(1, u * 1.6) : 0, hz = 440 * 2 ** ((mezclar3(de - 1.3, de, u / 0.05) + (a - de) * k * k + tiembla - 69) / 12); f += (2 * Math.PI * hz) / HZ;
+      const abre = larga ? 0.55 + 0.4 * Math.sin(u * 2 * Math.PI * 5.2) : Math.sin(Math.PI * Math.min(1, k * 1.15)), sobre = Math.min(1, u / 0.025) * Math.min(1, (dura - u) / (larga ? 0.35 : 0.07)); let s = 0; // la mano que abre y tapa la corneta
+      for (let n = 1; n <= 9; n++) s += (Math.sin(f * n) / n ** 0.75) * Math.exp(-((n - 1 - 4 * abre) ** 2) / 11) * (n * hz < 9000 ? 1 : 0);
+      return s * v * sobre * 0.75;
+    });
+  }
+  bombo(p, t, 0.35); bombo(p, t + 0.36, 0.35); bombo(p, t + 0.74, 0.6);
+}
+const mezclar3 = (a, b, k) => a + (b - a) * Math.min(1, k);
+
+// Pista completa del video. golpes: segundos en que cae cada palazo; el último la rompe. fallas: cuáles dieron al aire.
+export function pistaVideo(dur, golpes, tNuevo, id, extra, fallas = []) {
+  const p = new Pista(dur), mus = new Pista(dur), fin = golpes[golpes.length - 1], ciertos = golpes.filter((_, i) => !fallas[i]);
   const c = cancionDe(id), navidad = c.id === "navidad", sube = navidad ? 0 : ((c.tono[0] % 12) + 5) % 12 - 5;
   if (navidad) for (let k = 0; k < Math.ceil(fin); k++) jingle(mus, k, k); else tramo(mus, 0, c, c, fin);
   for (let k = 0; k < 9; k++) campana(mus, fin + 0.98 + k * 0.055, [72, 74, 76, 79, 81, 84, 86, 88, 91][k] + sube, 0.1, k / 6 - 0.7); // escalerita de campanas
   if (navidad) deseo(mus, fin + 1.95, 0.3, 4); else cerrarCancion(mus, fin + 4.8, c);
   // la música baja un instante en cada palazo para que el golpe se oiga por encima
-  for (let k = 0; k < p.n; k++) { const t = k / HZ; let g = 0.95; for (const c of golpes) { const u = t - c; if (c === fin && u >= 0 && t < fin + 0.95) g *= Math.max(0, 1 - u / 0.05); else if (u > -0.03 && u < 0.45) g *= u < 0 ? 0.35 : 0.35 + 0.65 * Math.min(1, Math.max(0, (u - 0.12) / 0.33)); } const u = t - fin; for (const [d, w] of CHIFLADORES) if (u > d && u < d + w + 0.4) g = Math.min(g, 0.72); // la música cede tantito al chiflador
+  for (let k = 0; k < p.n; k++) { const t = k / HZ; let g = 0.95; for (const c of ciertos) { const u = t - c; if (c === fin && u >= 0 && t < fin + 0.95) g *= Math.max(0, 1 - u / 0.05); else if (u > -0.03 && u < 0.45) g *= u < 0 ? 0.35 : 0.35 + 0.65 * Math.min(1, Math.max(0, (u - 0.12) / 0.33)); } const u = t - fin; for (const [d, w] of CHIFLADORES) if (u > d && u < d + w + 0.4) g = Math.min(g, 0.72); // la música cede tantito al chiflador
     p.i[k] += mus.i[k] * g; p.d[k] += mus.d[k] * g; }
-  golpes.forEach((t, i) => { silbo(p, t - 0.13); if (i < golpes.length - 1) palazo(p, t, 0.95, 100 + i * 9, 0.9 + Math.min(i, 6) * 0.07); else romper(p, t, 555); });
+  golpes.forEach((t, i) => { silbo(p, t - 0.13); if (fallas[i]) return; if (i < golpes.length - 1) palazo(p, t, 0.95, 100 + i * 9, 0.9 + Math.min(i, 6) * 0.07); else romper(p, t, 555); });
   chifladores(p, fin); if (extra === "campanadas") campanadas(p, fin + 1);
   return cerrar(p);
 }
@@ -435,6 +450,7 @@ const EFECTOS = {
   golpe2: () => { const p = new Pista(0.7); palazo(p, 0, 0.95, 212, 1.12); return cerrar(p); },
   golpe3: () => { const p = new Pista(0.7); palazo(p, 0, 0.95, 323, 1.24); return cerrar(p); },
   romper: () => { const p = new Pista(6.4); romper(p, 0, 555); chifladores(p, 0); return cerrar(p); },
+  burla: () => { const p = new Pista(2.9); burla(p, 0.02); return cerrar(p); },
   campanadas: () => { const p = new Pista(7.6); campanadas(p, 1); return cerrar(p); },
 };
 // Lo que suena al romperla y al escoger la canción: la melodía completa y su final.
@@ -464,7 +480,7 @@ let obrero, turno = 0; const pendientes = new Map();
 export function pedirPista(tipo, ...args) {
   if (obrero === undefined) {
     try {
-      obrero = new Worker(new URL("./sonido-obrero.js?v=12", import.meta.url), { type: "module" });
+      obrero = new Worker(new URL("./sonido-obrero.js?v=13", import.meta.url), { type: "module" });
       obrero.onmessage = ({ data }) => { pendientes.get(data.n)?.ok(data.pista); pendientes.delete(data.n); };
       obrero.onerror = () => { obrero = null; for (const q of pendientes.values()) q.ok(fabricar(q.tipo, q.args)); pendientes.clear(); };
     } catch { obrero = null; }
@@ -492,7 +508,7 @@ export class Sonido {
       if (v) return; this.ctx = null; c.close?.().catch(() => {}); this.despertar(); if (!this.ctx) return;
     }
   }
-  preparar(cancion) { for (const k of ["silbo", "golpe1", "golpe2", "golpe3", "romper", `fiesta:${cancion}:0`]) this.traer(k); }
+  preparar(cancion) { for (const k of ["silbo", "golpe1", "golpe2", "golpe3", "romper", "burla", `fiesta:${cancion}:0`]) this.traer(k); }
   traer(k) { const [t, id, i] = k.split(":"); return (this.pedidas[k] ||= (id ? pedirPista(t, id, +i) : pedirPista("efecto", t)).then((p) => (this.pistas[k] = p))); }
   // Ojo: lo ya convertido también tiene "length"; hay que preguntar si es arreglo o, a la segunda vez, truena y no suena.
   buffer(k) { const p = this.pistas[k]; if (Array.isArray(p)) { const [i, d] = p, b = this.ctx.createBuffer(2, i.length, HZ); b.copyToChannel(i, 0); b.copyToChannel(d, 1); this.pistas[k] = b; } return this.pistas[k]; }
